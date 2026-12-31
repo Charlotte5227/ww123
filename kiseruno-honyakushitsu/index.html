@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>キセルノ翻訳室</title>
+<meta name="description" content="日本語の文を、架空の表意文字 Kiseruno-Alfeld に翻訳して画像にするサイト。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--stage:light-dark(#a82a1b,#5e170f);--bg:light-dark(#ffffff,#171110);--ink:light-dark(#2a1512,#f6ebe7);--sub:light-dark(#76564f,#bfa49c);--line:light-dark(#e6d2cb,#4a332d);--soft:light-dark(#fbf0ec,#251a17);--hot:light-dark(#1d1512,#f6ebe7);--onhot:light-dark(#ffffff,#1d1512);--mark:light-dark(#a82a1b,#ff9c86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+@font-face{font-family:K_k;src:url(fonts/KiserunoAlfeld-Kaisho.ttf)}
+@font-face{font-family:K_s;src:url(fonts/KiserunoAlfeld-Sosho.ttf)}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select,input[type=text],input[type=search]{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:6px 12px}
+button,select{cursor:pointer}button:hover{border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+[aria-pressed=true],[aria-selected=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);font-weight:700}
+.go{background:var(--hot);color:var(--onhot);border-color:var(--hot);font-weight:700;padding-inline:20px}
+.k{font-family:K_k}.sosho .k{font-family:K_s}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) 460px;height:100%}
+#stage{background:var(--stage);color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:18px clamp(16px,3vw,40px);gap:12px}
+#stage header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font:700 clamp(22px,3vw,34px)/1.05 "Kaisei Decol",serif;margin:0}
+#hold{position:relative}#cv{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;filter:drop-shadow(0 14px 18px #0007)}
+#cv.chk{background:repeating-conic-gradient(#fff 0 25%,#ead9d4 0 50%) 0/24px 24px}
+#msg{min-height:1.55em;margin:0;font-size:14px;text-align:center}
+#stage .go{background:#fff;color:#7c1c10;border-color:#fff}
+#panel{overflow-y:auto;padding:0 22px 48px}
+#tabs{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;gap:6px;padding:14px 0 10px;overflow-x:auto}
+#tabs button{flex:1 0 auto;padding-inline:10px}
+h2{font-size:17px;line-height:1.3;margin:22px 0 10px}h2:first-child{margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row+.row{margin-top:8px}
+.note{font-size:14px;color:var(--sub);margin:8px 0 0}.warn{color:var(--mark);font-weight:500}
+textarea{width:100%;min-height:96px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--soft);resize:vertical;display:block}
+input[type=text],input[type=search]{width:100%;background:var(--soft)}
+label.f{display:grid;grid-template-columns:7em minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:15px;margin-top:10px}label.f output{text-align:right;font-size:14px;color:var(--sub)}
+input[type=range]{width:100%;height:32px;accent-color:var(--mark);margin:0}input[type=checkbox]{width:20px;height:20px;accent-color:var(--mark);margin:0}
+.ck{display:inline-flex;gap:8px;align-items:center;min-height:44px;margin-right:10px;cursor:pointer}
+input[type=color]{width:52px;height:44px;padding:3px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
+</style>
+<main>
+<div id="stage"><header><h1>キセルノ翻訳室</h1><div class="row"><button id="vert" aria-pressed="false" style="background:transparent;color:#fff;border-color:#ffffff88">縦書き</button><button class="go" id="save">画像を保存</button></div></header>
+<div id="hold"><canvas id="cv" width="1600" height="1200" role="img" aria-label="Kiseruno-Alfeldで書いた文の画像"></canvas></div><p id="msg" role="status">書体と辞書を読み込んでいます…</p></div>
+<div id="panel">
+<div id="tabs" role="tablist"><button role="tab" data-t="tr" aria-selected="true">翻訳</button><button role="tab" data-t="dic">辞書</button><button role="tab" data-t="nam">名前</button><button role="tab" data-t="mak">字を作る</button><button role="tab" data-t="sty">見た目</button></div>
+<style>
+#seq{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:grid;justify-items:center;gap:0;padding:4px 4px 5px;min-width:66px;max-width:108px}.chip .k{font-size:46px;line-height:52px;height:52px;white-space:nowrap}.chip small{font-size:13px;line-height:1.25;max-width:100%;overflow-wrap:anywhere}.chip.f small{color:var(--mark)}.chip.nu{max-width:none}.chip.pn{min-width:34px}.chip.un{border-style:dashed;border-color:var(--mark)}
+.brk{flex-basis:100%;height:0}
+#tool{border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:12px;margin-top:10px}
+.big{display:flex;gap:16px;align-items:center}.big .k{font-size:104px;line-height:116px;flex:none}
+.abc{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:15px}.abc dt{color:var(--sub)}.abc dd{margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:10px}.grid .chip{max-width:none;width:100%}
+</style>
+<section id="p-tr">
+<h2>日本語の文</h2>
+<textarea id="text" aria-label="翻訳する日本語の文" spellcheck="false" placeholder="ここに日本語を入力"></textarea>
+<div class="row" id="ex" style="margin-top:8px;flex-wrap:nowrap;overflow-x:auto;padding:3px 3px 8px;margin-inline:-3px"></div>
+<h2>書体</h2><div class="row" id="face"><button data-v="k">楷書体</button><button data-v="s">草書体</button></div>
+<h2>できた文</h2><div id="seq"></div><p class="note" id="seqn">字を押すと、並べ替え・差し替え・削除ができます。</p>
+<div id="tool" hidden></div>
+<div class="row" style="margin-top:12px"><button id="redo" hidden>文から作り直す</button><button id="addw">字を足す</button><button id="copy">文字をコピー</button></div>
+<p class="note" id="copyn">コピーした文字は、配布フォントを入れたアプリに貼り付けると表示されます。</p>
+</section>
+<section id="p-dic" hidden><h2>辞書を引く</h2><input type="search" id="dq" aria-label="言葉を探す" placeholder="言葉・読み・意味で探す"><div class="row" style="margin-top:8px"><select id="da" aria-label="属性でしぼる"></select><span class="note" id="dn" style="margin:0"></span></div><div id="dsel"></div><div class="grid" id="dg"></div><div class="row" style="margin-top:10px"><button id="dmore">もっと見る</button></div></section>
+<section id="p-nam" hidden><h2>名前を当て字にする</h2><input type="text" id="nq" aria-label="名前（ひらがな・カタカナ）" placeholder="例：モウ ワンオ"><p class="note">読みが同じ字を借りて書きます。字を押すと、同じ音の別の字に変わります。</p><div class="row" id="ng" style="margin-top:10px"></div><div class="row" style="margin-top:12px"><button class="go" id="nadd">文に足す</button><button id="nkeep">この書き方を覚える</button></div><div id="nlist"></div></section>
+<section id="p-mak" hidden><h2>新しい字を作る</h2><div class="big"><span class="k" id="mg"></span><dl class="abc" id="md"></dl></div>
+<div style="display:grid;gap:8px;margin-top:10px"><input type="text" id="mw" aria-label="言葉" placeholder="言葉（例：図鑑、跳ねる、眩しい）"><input type="text" id="my" aria-label="読み" placeholder="読み（ひらがな・省略可）"><select id="ma" aria-label="A 属性"></select><select id="mb" aria-label="B 種別"></select><select id="mc" aria-label="C 特性"></select></div>
+<p class="note" id="mn" role="status"></p><div class="row" style="margin-top:10px"><button class="go" id="msave">辞書に足す</button></div><h2>自分の辞書</h2><div id="ulist"></div><div class="row" style="margin-top:8px"><button id="uout">書き出す</button><button id="uin">読み込む</button><input type="file" id="ufile" accept=".json" hidden></div><p class="note">作った字は、このブラウザの中だけに保存されます。別の端末で使うときは、書き出して読み込んでください。</p></section>
+<style>#bgs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#bgs button{padding:4px;display:grid;gap:3px;font-size:13px;line-height:1.3;justify-items:center;align-content:start}#bgs canvas{width:100%;aspect-ratio:4/3;border-radius:3px;display:block}
+#inks button{width:44px;padding:0;border-radius:50%}#inks [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--bg)}
+dialog{border:0;border-radius:10px;padding:20px;max-width:min(92vw,820px);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}dialog img{max-width:100%;max-height:62vh;display:block;margin:12px auto;-webkit-touch-callout:default}
+@media(max-width:900px){html,body{height:auto}main{display:block}#stage{position:sticky;top:0;z-index:3;height:42vh;height:42dvh;min-height:250px;padding-block:10px;gap:6px}#panel{overflow:visible;padding-inline:16px}#panel section{max-width:640px;margin-inline:auto}#tabs{position:static}h1{font-size:21px}#stage button{padding-inline:12px}#msg{font-size:13px}}</style>
+<section id="p-sty" hidden><h2>おまかせ</h2><div class="row" id="pre"></div><h2>紙</h2><div id="bgs"></div><label class="f">古び具合<input type="range" id="age" min="0" max="100"><output></output></label><div class="row"><button id="seed">別の模様にする</button><label class="ck"><input type="checkbox" id="torn">端をちぎる</label></div>
+<h2>墨</h2><div class="row" id="inks"></div><div class="row" id="fx"></div>
+<h2>組み方</h2><label class="ck"><input type="checkbox" id="gloss">意味を小さく添える</label><label class="ck"><input type="checkbox" id="fit">大きさを自動で合わせる</label><label class="f">大きさ<input type="range" id="size" min="30" max="700"><output></output></label><label class="f">行間<input type="range" id="lh" min="105" max="220"><output></output></label><label class="f">字間<input type="range" id="ls" min="-5" max="60"><output></output></label>
+<h2>枠飾り</h2><div class="row" id="fr"></div><h2>画像の大きさ</h2><div class="row" id="sz"></div></section>
+</div></main>
+<dialog id="dlg"><p id="dmsg" style="margin:0"></p><img id="dimg" alt="保存する画像"><button id="dclose">閉じる</button></dialog>
+<script src="data.js"></script><script src="engine.js"></script><script src="paper.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+const DEF={text:'牛が草を食べる。',face:'k',vert:false,bg:'parch',age:50,seed:7,torn:true,ink:'#2b160c',fx:'ink',gloss:true,fit:true,size:300,lh:130,ls:4,fr:'corner',w:1600,h:1200,seq:null};
+const EX=['私は昨日、学校へ行った。','竜は森の奥に住んでいる。','雨が降ったら、家で本を読もう。','「モウ ワンオ」は犬です。','あなたは水を飲みたいですか？'];
+const BG=[['parch','羊皮紙'],['old','古文書'],['burnt','焼けた紙'],['vellum','上質紙'],['stone','石板'],['leather','革'],['wood','木の板'],['night','星空'],['clear','透明']];
+const INK=[['#2b160c','黒褐色'],['#8d1414','深紅'],['#1b2f7a','藍'],['#1e5a4c','緑青'],['#54246e','紫'],['#c8962e','金'],['#c9ced6','銀'],['#ffffff','白']],FX=[['flat','そのまま'],['ink','かすれた墨'],['metal','箔押し'],['carve','彫り込み'],['glow','光る文字']],FR=[['none','なし'],['line','二重線'],['corner','角飾り'],['full','二重線と角飾り']],SZ=[['横長',1600,1200],['正方形',1500,1500],['ワイド',1920,1080],['縦長',1240,1754],['スマホ壁紙',1080,1920],['帯',1500,500]];
+const PRE=[['古い写本',{bg:'parch',ink:'#2b160c',fx:'ink',fr:'corner',torn:true}],['勅令',{bg:'vellum',ink:'#8d1414',fx:'ink',fr:'full',torn:false}],['石碑',{bg:'stone',ink:'#c9ced6',fx:'carve',fr:'none'}],['星の書',{bg:'night',ink:'#c8962e',fx:'metal',fr:'full'}],['木の看板',{bg:'wood',ink:'#2b160c',fx:'carve',fr:'line'}],['焼け残り',{bg:'burnt',ink:'#2b160c',fx:'ink',fr:'none',torn:true}]];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('kise.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('kise.'+k,JSON.stringify(v))}catch{}}};
+let S={...DEF,...store.get('s',{})},user=store.get('user',[]),names=store.get('names',{}),sel=-1,K,seq=[];
+const say=t=>$('msg').textContent=t;
+K=KA(KISE_DATA);K.setUser(user);
+const C=KISE_DATA.C,B=KISE_DATA.B,A=KISE_DATA.A;
+const lab=x=>x.k==='w'?(x.r?x.r:x.w):x.k==='n'?x.n:x.k==='c'?x.l:x.s;
+const isF=x=>x.k==='w'&&!x.r&&K.attr(x.w)==='つなぎ';
+
+/* ---- 翻訳と並び */
+const useNames=o=>o.map(x=>x);
+function make(){seq=useNames(K.translate(S.text));for(const n in names)seq=swapName(seq,n);S.seq=null;sel=-1;show();draw()}
+// 覚えた名前の書き方に差し替える
+function swapName(q,n){const key=K.h2k(n).replace(/[^ぁ-ゖ]/g,''),out=[];for(let i=0;i<q.length;i++){if(q[i].k==='p'&&q[i].s==='「'){const j=q.findIndex((x,k)=>k>i&&x.k==='p'&&x.s==='」');const mid=q.slice(i+1,j);if(j>0&&mid.length&&mid.every(x=>x.r||x.k==='p')&&K.h2k(mid.map(x=>x.r||'').join(''))===K.h2k(names[n].map(x=>x.r||'').join(''))){out.push(q[i],...names[n].map(x=>({...x})),q[j]);i=j;continue}}out.push(q[i])}return out}
+const edited=()=>{S.seq=seq;show();draw()};
+const chip=(x,cls='')=>{const b=el('button',{className:'chip '+cls});b.append(el('span',{className:'k',textContent:K.glyph(x)||'？'}),el('small',{textContent:lab(x)}));return b};
+function show(){const box=$('seq');box.replaceChildren(...seq.map((x,i)=>{if(x.k==='br')return el('span',{className:'brk'});if(x.k==='p'&&x.s===' ')return el('span',{textContent:' ',style:'width:14px'});
+const b=chip(x,(x.k==='p'?'pn ':x.k==='n'?'nu ':'')+(isF(x)?'f ':'')+(x.k==='u'?'un':''));if(x.k==='u'){b.firstChild.className='';b.firstChild.style.cssText='font-size:26px;line-height:52px';b.firstChild.textContent=x.s;b.lastChild.textContent='辞書にない'}if(x.k==='p')b.lastChild.textContent='';b.setAttribute('aria-pressed',i===sel);b.onclick=()=>{sel=sel===i?-1:i;show()};return b}));
+$('redo').hidden=!S.seq;const un=seq.filter(x=>x.k==='u');$('seqn').textContent=un.length?`点線の字は辞書にありません（${un.map(x=>x.s).join('、')}）。押して、読みを入れるか別の字に替えてください。`:'字を押すと、並べ替え・差し替え・削除ができます。';$('seqn').classList.toggle('warn',!!un.length);tool()}
+function info(x){const d=el('dl',{className:'abc'});const e=x.k==='w'?K.W[x.w]:x.k==='c'?x:null;if(!e)return d;const b=B[e.b],c=C[e.c],a=A[b[0]];
+for(const[k,v]of[['A 属性',a[0]+'（'+a[2]+'）'],['B 種別',b[1]],['C 特性',c[1]+'：'+c[2]],['読み',c[1]]])d.append(el('dt',{textContent:k}),el('dd',{textContent:v}));return d}
+let picking=null;
+function tool(){const t=$('tool'),x=seq[sel];if(!x&&picking===null){t.hidden=true;return}t.hidden=false;t.replaceChildren();
+if(x&&picking===null){const g=el('div',{className:'big'});if(x.k!=='u')g.append(el('span',{className:'k',textContent:[...K.glyph(x)][0]||''}));const r=el('div');r.append(el('b',{textContent:x.k==='w'?x.w:lab(x)}),info(x));g.append(r);t.append(g);
+const mv=(d)=>{const j=sel+d;if(j<0||j>=seq.length)return;[seq[sel],seq[j]]=[seq[j],seq[sel]];sel=j;edited()};const row=el('div',{className:'row',style:'margin-top:10px'});
+const bt=(n,f,dis)=>{const b=el('button',{textContent:n,disabled:!!dis});b.onclick=f;row.append(b)};bt('← 前へ',()=>mv(-1),sel===0);bt('後ろへ →',()=>mv(1),sel===seq.length-1);bt('別の字に替える',()=>{picking='swap';show()});bt('この後に足す',()=>{picking='add';show()});bt('消す',()=>{seq.splice(sel,1);sel=-1;edited()});t.append(row);
+if(x.k==='u'){const i=el('input',{type:'text',id:'yomi',placeholder:'読み（ひらがな）で当て字にする'});i.setAttribute('aria-label','読み');const b=el('button',{textContent:'当て字にする'});b.onclick=()=>{const a=K.ateji(i.value);if(!a.length)return i.focus();seq.splice(sel,1,...a);sel=-1;edited()};const r2=el('div',{className:'row',style:'margin-top:8px;flex-wrap:nowrap'});r2.append(i,b);t.append(r2)}}
+if(picking!==null){const i=el('input',{type:'search',id:'pq',placeholder:'入れたい言葉を探す'});i.setAttribute('aria-label','入れたい言葉を探す');const g=el('div',{className:'grid'}),x0=el('button',{textContent:'やめる',style:'margin-top:10px'});
+const put=y=>{if(picking==='swap')seq.splice(sel,1,y);else{const at=sel<0?seq.length:sel+1;seq.splice(at,0,y);sel=at}picking=null;edited()};
+const list=()=>{const q=i.value.trim(),r=[];if(/^[0-9.]+$/.test(q))r.push({k:'n',n:q});if(/^[、。！？「」・（）【】]$/.test(q))r.push({k:'p',s:q});find(q,'').slice(0,24).forEach(w=>r.push({k:'w',w}));g.replaceChildren(...r.map(y=>{const b=chip(y);b.onclick=()=>put(y);return b}))};i.oninput=list;x0.onclick=()=>{picking=null;show()};t.append(i,g,x0);list();i.focus({preventScroll:true})}}
+/* ---- 辞書 */
+const ALLW=()=>Object.keys(K.W);
+function find(q,a){q=q.trim();const h=K.h2k(q);let r=ALLW().filter(w=>!a||K.attr(w)===a);if(!q)return r;const sc=w=>{const e=K.W[w],y=e.y||'',c=C[e.c];return w===q?0:y===h||K.h2k(w)===h?1:w.startsWith(q)||y.startsWith(h)?2:w.includes(q)||(h.length>1&&y.includes(h))?3:K.kind(w).includes(q)?4:c[1].startsWith(K.k2k(h))||c[2].includes(q)?5:9};
+const t=K.toks(q).filter(x=>x.w).flatMap(x=>x.w);return r.map(w=>[t.includes(w)?Math.min(1,sc(w)):sc(w),w]).filter(x=>x[0]<9).sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
+let dmax=60;
+function dic(){const r=find($('dq').value,$('da').value);$('dn').textContent=r.length+'字';$('dg').replaceChildren(...r.slice(0,dmax).map(w=>{const b=chip({k:'w',w});b.onclick=()=>dshow(w);return b}));$('dmore').hidden=r.length<=dmax}
+function dshow(w){const x={k:'w',w},t=el('div',{id:'tool2',style:'border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:12px;margin-top:10px'}),g=el('div',{className:'big'}),r=el('div');r.append(el('b',{textContent:w}),info(x));g.append(el('span',{className:'k',textContent:K.glyph(x)}),r);const b=el('button',{textContent:'文に足す',style:'margin-top:8px'});b.onclick=()=>{seq.push(x);edited();say(w+' を文の最後に足しました')};t.append(g,b);$('dsel').replaceChildren(t);t.scrollIntoView({block:'nearest'})}
+/* ---- 名前 */
+let nm=[];
+function nameUp(){const v=$('nq').value;nm=[];v.split(/[・\s　]+/).filter(Boolean).forEach((p,i)=>{if(i&&nm.length)nm.push({k:'p',s:' '});nm.push(...K.ateji(p))});nshow()}
+function nshow(){$('ng').replaceChildren(...nm.map((x,i)=>{if(x.k==='p')return el('span',{style:'width:18px'});const L=K.cands(x.at),b=chip(x);b.append(el('small',{textContent:`${x.w}　${L.indexOf(x.w)+1}/${L.length}`,style:'color:var(--sub)'}));b.onclick=()=>{nm[i]={...x,w:L[(L.indexOf(x.w)+1)%L.length]};nshow();$('ng').children[i].focus()};return b}));$('nadd').disabled=$('nkeep').disabled=!nm.length;
+$('nlist').replaceChildren(...(Object.keys(names).length?[el('h2',{textContent:'覚えた名前'})]:[]),...Object.keys(names).map(n=>{const d=el('div',{className:'row',style:'margin-top:6px'}),x=el('button',{textContent:'消す'});x.setAttribute('aria-label',n+'を消す');x.onclick=()=>{delete names[n];store.set('names',names);nshow()};d.append(el('b',{textContent:n}),el('span',{className:'k',style:'font-size:34px;line-height:40px',textContent:names[n].map(K.glyph).join('')}),x);return d}))}
+/* ---- 字を作る */
+const opt=(s,L)=>s.replaceChildren(...L.map(([v,n])=>el('option',{value:v,textContent:n})));
+function mkB(){opt($('mb'),B.map((b,i)=>[i,b[1]+'：'+b[2],b[0]]).filter(x=>x[2]==$('ma').value))}
+function mkShow(){const b=+$('mb').value,c=+$('mc').value,w=$('mw').value.trim();$('mg').textContent=K.cp(b,c);$('md').replaceChildren(...info({k:'c',b,c}).childNodes);const same=ALLW().find(x=>K.W[x].b===b&&K.W[x].c===c);let m='';if(same&&same!==w)m=`この組み合わせは「${same}」で使っています。B か C を変えてください。`;else if(w&&KISE_DATA.W.some(x=>x[0]===w))m=`「${w}」はもう辞書にあります。`;else if(w&&A[B[b][0]][0]==='行為'&&!/[うくぐすつぬぶむる]$/.test(w))m='行為の言葉は「跳ねる」のように、言い切りの形で入れてください。';$('mn').textContent=m;$('mn').classList.add('warn');$('msave').disabled=!w||!!m}
+function ulist(){$('ulist').replaceChildren(...(user.length?user.map((u,i)=>{const d=el('div',{className:'row',style:'margin-top:6px'}),x=el('button',{textContent:'消す'});x.setAttribute('aria-label',u.w+'を消す');x.onclick=()=>{user.splice(i,1);saveUser()};d.append(el('span',{className:'k',style:'font-size:40px;line-height:46px',textContent:K.cp(u.b,u.c)}),el('b',{textContent:u.w}),el('span',{className:'note',style:'margin:0;flex:1',textContent:A[B[u.b][0]][0]+'・'+B[u.b][1]+'・'+C[u.c][1]}),x);return d}):[el('p',{className:'note',textContent:'まだありません。'})]));$('uout').disabled=!user.length}
+function saveUser(){store.set('user',user);K.setUser(user);ulist();mkShow();dic();if(!S.seq)make()}
+
+/* ---- 描画 */
+const HALF=new Set([]),ROT=new Set([...'「」【】（）〜－＝：；']),NOHEAD=new Set([...'、。！？」】）・：；']);
+let bk='',bc=null;const back=()=>{const k=[S.bg,S.w,S.h,S.age,S.seed,S.torn].join();if(k!==bk){bk=k;bc=paint(S.bg,S.w,S.h,S)}return bc};
+function cells(){const L=[[]];for(const x of seq){if(x.k==='br'){L.push([]);continue}const g=K.glyph(x);const cs=[...(x.k==='u'?x.s:g)].map(ch=>({ch,l:'',u:x.k==='u',w:x.k==='p'?(ch===' '?.45:/[、。・]/.test(ch)?.55:/[「（【」）】]/.test(ch)?.62:.8):1,p:x.k==='p'}));if(x.k!=='p'&&cs.length){cs[0].l=lab(x).replace('・彼女','').replace(/\(.*\)$/,'');cs[0].n=cs.length}L[L.length-1].push(...cs)}return L}
+function wrap(L,max,ls){const o=[];for(const l of L){let cur=[],w=0;for(const c of l){const a=c.w+ls;const need=c.n>1?c.n*(1+ls)-ls:c.w;if(w+(need<=max?need:c.w)>max&&cur.length&&!NOHEAD.has(c.ch)){o.push(cur);cur=[];w=0}if(!cur.length&&c.ch===' ')continue;cur.push(c);w+=a}o.push(cur)}return o}
+function layout(){const pad=S.fr==='none'?.86:.76,mw=S.w*pad,mh=S.h*pad,L=cells(),ls=S.ls/100,g=S.gloss?.26:0,lh=S.lh/100+g*(S.vert?1.4:.9);const main=S.vert?mh:mw,cross=S.vert?mw:mh;
+const tryS=s=>{const W=wrap(L,main/s,ls),len=Math.max(...W.map(l=>l.reduce((a,c)=>a+c.w+ls,-ls)),0)*s,H=((W.length-1)*lh+1+g)*s;return{s,W,ok:H<=cross&&len<=main+s*.7,len,H}};
+let r;if(S.fit){let lo=20,hi=Math.max(S.w,S.h);for(let i=0;i<16;i++){const m=(lo+hi)/2;tryS(m).ok?lo=m:hi=m}r=tryS(Math.min(Math.floor(lo),Math.min(S.w,S.h)*.62))}else r=tryS(S.size);return{...r,ls,lh,g}}
+function render(){const cv=$('cv'),c=cv.getContext('2d'),b=back();if(cv.width!==S.w||cv.height!==S.h){cv.width=S.w;cv.height=S.h}
+const lay=mk(S.w,S.h),t=lay.getContext('2d'),{s,W,len,H,ls,lh,g}=layout();t.fillStyle=t.strokeStyle=S.ink;if(S.fr!=='none')frame(t,S);t.textBaseline='alphabetic';
+const F=`${s}px K_${S.face},"Zen Kaku Gothic New",sans-serif`,G=`500 ${s*.17}px "Zen Kaku Gothic New",sans-serif`,U=`${s*.8}px "Zen Kaku Gothic New",sans-serif`;
+W.forEach((l,i)=>{const lw=l.reduce((a,c)=>a+c.w+ls,-ls)*s;let p=S.vert?(S.h-(W.length>1?len:lw))/2:(S.w-lw)/2;const q=S.vert?S.w/2+H/2-s*(1+g*1.2)-i*lh*s:(S.h-H)/2+i*lh*s;
+l.forEach((c,ci)=>{t.font=c.u?U:F;const a=c.w*s;if(S.vert){const cx=q,cy=p;t.save();if(ROT.has(c.ch)){t.translate(cx+s/2,cy+a/2);t.rotate(Math.PI/2);t.fillText(c.ch,-s/2,s*.38)}else if(/[、。]/.test(c.ch))t.fillText(c.ch,cx+s*.6,cy+s*.88-s*.62);else if(c.p)t.fillText(c.ch,cx,cy+s*.88-(s-a)/2);else t.fillText(c.ch,cx,cy+s*.88);t.restore();
+if(S.gloss&&c.l){t.font=G;const ch=[...c.l],z=Math.min(s*.17,s*.95/ch.length);t.font=`500 ${z}px "Zen Kaku Gothic New",sans-serif`;ch.forEach((k,m)=>{const y=cy+s*.5-ch.length*z/2+m*z+z*.88;t.save();if(/[〜（）()ー]/.test(k)){t.translate(cx+s*1.03+z/2,y-z*.38);t.rotate(Math.PI/2);t.fillText(k,-z/2,z*.38)}else t.fillText(k,cx+s*1.03,y);t.restore()})}}
+else{const off=c.p?/[「（【]/.test(c.ch)?-(s-a):/[、。」）】]/.test(c.ch)?0:-(s-a)/2:0;t.fillText(c.ch,p+off,q+s*.88);if(S.gloss&&c.l){t.font=G;const span=((c.n||1)*(1+ls)-ls)*s,m=t.measureText(c.l).width,k=Math.min(1,(span+s*ls*.8)*.99/m);t.font=`500 ${s*.17*k}px "Zen Kaku Gothic New",sans-serif`;t.textAlign='center';t.fillText(c.l,p+span/2,q+s*1.16);t.textAlign='start'}}p+=a+ls*s})});
+inkOn(c,lay,b,S,s);cv.classList.toggle('chk',S.bg==='clear');if(S.fit){S.size=s;$('size').value=s;$('size').nextElementSibling.textContent=Math.round(s)+'px'}
+cv.setAttribute('aria-label','Kiseruno-Alfeldで書いた文：'+seq.filter(x=>x.k!=='br').map(lab).join(' '))}
+let rq=0,ready=false;const draw=()=>{store.set('s',S);if(ready&&!rq)rq=requestAnimationFrame(()=>{rq=0;render()})};
+
+/* ---- 操作 */
+const press=(id,v)=>{for(const b of $(id).querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===String(v))};
+const group=(id,arr,key)=>$(id).replaceChildren(...arr.map(([v,n])=>{const b=el('button',{textContent:n});b.dataset.v=v;b.onclick=()=>{S[key]=v;sync()};return b}));
+group('fx',FX,'fx');group('fr',FR,'fr');
+$('sz').replaceChildren(...SZ.map(([n,w,h])=>{const b=el('button',{textContent:n});b.dataset.v=w+'x'+h;b.onclick=()=>{S.w=w;S.h=h;S.fit=true;sync()};return b}));
+$('pre').replaceChildren(...PRE.map(([n,o])=>{const b=el('button',{textContent:n});b.onclick=()=>{Object.assign(S,o);sync()};return b}));
+$('bgs').replaceChildren(...BG.map(([v,n])=>{const b=el('button'),c=mk(160,120);b.dataset.v=v;b.append(c,n);b.onclick=()=>{S.bg=v;sync()};return b}));
+$('inks').replaceChildren(...INK.map(([v,n])=>{const b=el('button',{title:n});b.dataset.v=v;b.setAttribute('aria-label',n);b.style.background=v;b.onclick=()=>{S.ink=v;sync()};return b}));
+const ic=el('input',{type:'color',id:'inkc'});ic.setAttribute('aria-label','墨の色を選ぶ');ic.oninput=()=>{S.ink=ic.value;sync()};$('inks').append(ic);
+$('ex').replaceChildren(...EX.map(t=>{const b=el('button',{textContent:t.length>13?t.slice(0,12)+'…':t,title:t,style:'font-size:14px;flex:none'});b.onclick=()=>{S.text=$('text').value=t;make()};return b}));
+for(const b of $('face').children)b.onclick=()=>{S.face=b.dataset.v;sync()};
+const UN={age:'%',size:'px',lh:'%',ls:'%'};
+function sync(){document.body.classList.toggle('sosho',S.face==='s');press('face',S.face);press('bgs',S.bg);press('inks',S.ink);press('fx',S.fx);press('fr',S.fr);press('sz',S.w+'x'+S.h);ic.value=S.ink;$('vert').setAttribute('aria-pressed',S.vert);for(const k in UN){$(k).value=S[k];$(k).nextElementSibling.textContent=Math.round(S[k])+UN[k]}for(const k of['torn','fit','gloss'])$(k).checked=S[k];draw()}
+for(const k in UN)$(k).oninput=e=>{S[k]=+e.target.value;if(k==='size'){S.fit=false;$('fit').checked=false}e.target.nextElementSibling.textContent=S[k]+UN[k];draw()};
+for(const k of['torn','fit','gloss'])$(k).onchange=e=>{S[k]=e.target.checked;draw()};
+$('seed').onclick=()=>{S.seed=1+Math.random()*9999|0;draw()};$('vert').onclick=()=>{S.vert=!S.vert;sync()};
+$('text').oninput=e=>{S.text=e.target.value;make()};$('redo').onclick=make;$('addw').onclick=()=>{picking='add';sel=-1;show();$('tool').scrollIntoView({block:'nearest'})};
+$('copy').onclick=async()=>{const t=seq.map(K.glyph).join('');try{await navigator.clipboard.writeText(t);say('文字をコピーしました')}catch{say('このブラウザではコピーできませんでした')}};
+for(const b of $('tabs').children)b.onclick=()=>{for(const q of $('tabs').children){q.setAttribute('aria-selected',q===b);$('p-'+q.dataset.t).hidden=q!==b}if(b.dataset.t==='sty'&&!$('bgs').dataset.ok){$('bgs').dataset.ok=1;BG.forEach(([k],i)=>setTimeout(()=>{const p=paint(k,240,180,{age:50,seed:7,torn:k==='burnt'}),c=$('bgs').querySelector(`[data-v=${k}] canvas`);if(k==='clear')c.style.background='repeating-conic-gradient(#fff 0 25%,#ccc 0 50%) 0/16px 16px';else c.getContext('2d').drawImage(p,0,0,160,120)},i*20))}};
+opt($('da'),[['','すべての属性'],...A.map(a=>[a[0],a[0]+'（'+a[1]+'）'])]);$('dq').oninput=$('da').onchange=()=>{dmax=60;dic()};$('dmore').onclick=()=>{dmax+=120;dic()};
+$('nq').oninput=nameUp;$('nadd').onclick=()=>{seq.push({k:'p',s:'「'},...nm.map(x=>({...x})),{k:'p',s:'」'});edited();say('名前を文の最後に足しました')};$('nkeep').onclick=()=>{names[$('nq').value.trim()]=nm.map(x=>({...x}));store.set('names',names);nshow();if(!S.seq)make();say('次の翻訳から、この書き方を使います')};
+opt($('ma'),A.map((a,i)=>[i,'A '+a[0]+'：'+a[1]]));opt($('mc'),C.map((c,i)=>[i,'C '+c[1]+'：'+c[2]]));$('ma').value=1;mkB();$('ma').onchange=()=>{mkB();mkShow()};$('mb').onchange=$('mc').onchange=$('mw').oninput=mkShow;
+$('msave').onclick=()=>{const w=$('mw').value.trim();user=user.filter(u=>u.w!==w);user.push({w,y:K.h2k($('my').value.trim()),b:+$('mb').value,c:+$('mc').value});$('mw').value=$('my').value='';saveUser();say('「'+w+'」を辞書に足しました')};
+/* ---- 保存 */
+let dl=null;window.claude?.use?.('downloads').then(d=>dl=d).catch(()=>{});let url='';
+const pop=(blob,t)=>{URL.revokeObjectURL(url);url=URL.createObjectURL(blob);$('dimg').src=url;$('dmsg').textContent=t;$('dlg').showModal()};$('dclose').onclick=()=>$('dlg').close();
+async function put(blob,name,img){if(dl){try{await dl.save({filename:name,data:blob});say('保存しました')}catch(e){if(/declin|cancel|denied|reject/i.test(`${e?.code} ${e?.name} ${e?.message}`))say('保存を取り消しました');else if(img)pop(blob,'画像を右クリック（スマホでは長押し）して保存してください');else say('保存できませんでした')}}
+else if(!window.claude&&self===top){const a=el('a',{href:URL.createObjectURL(blob),download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);say('保存しました')}else if(img)pop(blob,'画像を右クリック（スマホでは長押し）して保存してください');else say('この画面では保存できませんでした')}
+$('save').onclick=async()=>{await document.fonts.ready;render();const b=await new Promise(r=>$('cv').toBlob(r,'image/png'));b?put(b,'kiseruno.png',true):say('画像を作れませんでした。画像の大きさを小さくしてください')};
+$('uout').onclick=()=>put(new Blob([JSON.stringify({kise:1,user,names},null,1)],{type:'application/json'}),'kiseruno-jisho.json');$('uin').onclick=()=>$('ufile').click();
+$('ufile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());const ok=(j.user||[]).filter(u=>typeof u.w==='string'&&u.w&&B[u.b]&&C[u.c]);if(j.kise!==1)throw 0;const have=new Set(ok.map(u=>u.w));user=[...user.filter(u=>!have.has(u.w)),...ok.map(u=>({w:u.w,y:String(u.y||''),b:u.b,c:u.c}))];for(const n in j.names||{})if(Array.isArray(j.names[n])&&j.names[n].every(x=>x.k==='p'||K.W[x.w]))names[n]=j.names[n];store.set('names',names);saveUser();nshow();say(ok.length+'字を読み込みました')}catch{say('このファイルは読み込めませんでした。ここで書き出したファイルを選んでください')}};
+/* ---- はじめる */
+$('text').value=S.text;const kept=S.seq;make();if(Array.isArray(kept)&&kept.length&&kept.every(x=>x.k!=='w'||K.W[x.w])){seq=kept;edited()}
+dic();nshow();mkShow();ulist();sync();
+Promise.all([document.fonts.load('40px K_'+S.face,'\u{F0000}'),document.fonts.load('500 20px "Zen Kaku Gothic New"','牛').catch(()=>{})]).then(()=>{ready=true;say('文を入れると、その場で文字が変わります');draw();return document.fonts.load('40px K_'+(S.face==='k'?'s':'k'),'\u{F0000}')}).then(()=>draw()).catch(()=>{ready=true;say('書体を読み込めませんでした。ページを開き直してください');draw()});
+document.fonts.addEventListener?.('loadingdone',()=>draw());
+}
+</script></body></html>
