@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>異世界写字室</title>
-<meta name="description" content="入力した文字を好きなフォントで、羊皮紙や石板などの背景に描いて画像として保存できるサイト。異世界風フォント3種つき。">
+<meta name="description" content="入力した文字を好きなフォントで、羊皮紙や石板などの背景に描いて画像として保存できるサイト。異世界風フォント6種つき。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <style>
@@ -11,6 +11,9 @@
 @font-face{font-family:F_lumi;src:url(fonts/Luminoble-Regular.ttf)}
 @font-face{font-family:F_kavk;src:url(fonts/Kavkara-Regular.ttf)}
 @font-face{font-family:F_otof;src:url(fonts/Otofuda-Regular.ttf)}
+@font-face{font-family:F_alma;src:url(fonts/Alma-Regular.ttf)}
+@font-face{font-family:F_mekg;src:url(fonts/Mekong-Regular.ttf)}
+@font-face{font-family:F_solc;src:url(fonts/Solcada-Regular.ttf)}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
 button,select,input,textarea{font:inherit;color:inherit}
@@ -68,6 +71,7 @@ dialog{border:0;border-radius:10px;padding:20px;max-width:min(92vw,820px);backgr
 <div class="row" id="solid"><label class="ck">背景の色 <input type="color" id="bgc"></label></div>
 <div id="tex"><label class="f">古び具合<input type="range" id="age" min="0" max="100"><output></output></label><div class="row"><button id="seed">別の模様にする</button><label class="ck" id="tornl"><input type="checkbox" id="torn">端をちぎる</label></div></div></section>
 <section><h2>インク</h2><div class="row" id="inks"></div><div class="row" id="fx"></div></section>
+<section id="vsec" hidden><h2>縦書きと折り返し</h2><label class="ck"><input type="checkbox" id="turn">1行ごとに180度回す</label><label class="ck"><input type="checkbox" id="link">折り返しを線でつなぐ</label><div class="row" id="dir"></div><p class="note">上から下、次の行は下から上へと、折り返しながら読みます。</p></section>
 <section><h2>文字の組み方</h2><label class="ck"><input type="checkbox" id="fit">大きさを自動で合わせる</label>
 <label class="f">大きさ<input type="range" id="size" min="12" max="800"><output></output></label><label class="f">行間<input type="range" id="lh" min="70" max="250"><output></output></label><label class="f">字間<input type="range" id="ls" min="-10" max="60"><output></output></label><label class="f">傾き<input type="range" id="rot" min="-30" max="30"><output></output></label>
 <div class="row" id="al"></div><div class="row"><button id="center">位置を中央に戻す</button></div></section>
@@ -79,9 +83,10 @@ dialog{border:0;border-radius:10px;padding:20px;max-width:min(92vw,820px);backgr
 <dialog id="dlg"><p id="dmsg" style="margin:0"></p><img id="dimg" alt="保存する画像"><button id="dclose">閉じる</button></dialog>
 <script>
 {
-const $=i=>document.getElementById(i), DEF={text:'The Crown of\nEternal Night',font:'lumi',bg:'parch',bgc:'#f4d9c6',age:50,seed:7,torn:true,ink:'#2b160c',fx:'ink',fit:true,size:160,lh:120,ls:0,rot:0,al:'center',fr:'corner',w:1600,h:1200,x:0,y:0,fmt:'png'};
-const KANA='むかしむかし\nあるところに';
-let S={...DEF}, fonts=[{id:'lumi',name:'Luminoble',url:'fonts/Luminoble-Regular.ttf'},{id:'kavk',name:'Kavkara',url:'fonts/Kavkara-Regular.ttf'},{id:'otof',name:'Otofuda',url:'fonts/Otofuda-Regular.ttf',sample:'おとふだ'}], bgImg=null;
+const $=i=>document.getElementById(i), DEF={text:'The Crown of\nEternal Night',font:'lumi',bg:'parch',bgc:'#f4d9c6',age:50,seed:7,torn:true,ink:'#2b160c',fx:'ink',fit:true,size:160,lh:120,ls:0,rot:0,al:'center',fr:'corner',w:1600,h:1200,x:0,y:0,fmt:'png',turn:true,link:true,dir:'lr'};
+// 文字がどれかの見本のままなら、選んだフォントに合う見本へ切り替える
+const DEMO={lumi:DEF.text,kavk:DEF.text,otof:'むかしむかし\nあるところに',alma:'Ναὸς τοῦ\nφωτός',mekg:'산과 별\n노래하는 밤',solc:'El drac dorm\na la muntanya.\nL’aigua canta\ni la lluna mira.'};
+let S={...DEF}, fonts=[{id:'lumi',name:'Luminoble',url:'fonts/Luminoble-Regular.ttf'},{id:'kavk',name:'Kavkara',url:'fonts/Kavkara-Regular.ttf'},{id:'otof',name:'Otofuda',url:'fonts/Otofuda-Regular.ttf',sample:'おとふだ'},{id:'alma',name:'Alma',url:'fonts/Alma-Regular.ttf',sample:'Ναός'},{id:'mekg',name:'Mekong',url:'fonts/Mekong-Regular.ttf',sample:'산과별'},{id:'solc',name:'Solcada',url:'fonts/Solcada-Regular.ttf',sample:'món',vert:true}], bgImg=null;
 const BG=[['parch','羊皮紙'],['old','古文書'],['burnt','焼けた紙'],['vellum','上質紙'],['stone','石板'],['leather','革'],['wood','木の板'],['night','星空'],['solid','単色'],['clear','透明'],['image','自分の画像']];
 const PAPER=['parch','old','burnt','vellum'], INK=[['#2b160c','黒褐色'],['#8d1414','深紅'],['#1b2f7a','藍'],['#1e5a4c','緑青'],['#54246e','紫'],['#c8962e','金'],['#c9ced6','銀'],['#ffffff','白']];
 const FX=[['flat','そのまま'],['ink','かすれたインク'],['metal','箔押し'],['carve','彫り込み'],['glow','光る文字']], FR=[['none','なし'],['line','二重線'],['corner','角飾り'],['full','二重線と角飾り']], AL=[['left','左'],['center','中央'],['right','右']];
@@ -139,14 +144,23 @@ return cv}
 let bk='',bc=null;const back=()=>{const k=[S.bg,S.w,S.h,S.age,S.seed,S.torn,S.bg==='solid'&&S.bgc,bgImg?.k].join();if(k!==bk){bk=k;bc=paint(S.bg,S.w,S.h,{...S,img:bgImg})}return bc};
 
 /* ---- lettering */
-const setF=(c,s)=>{c.font=`${s}px "F_${S.font}","Zen Kaku Gothic New",sans-serif`;if('textRendering'in c)c.textRendering='optimizeLegibility';if('letterSpacing'in c)c.letterSpacing=s*S.ls/100+'px'};
-const wid=(c,t,s)=>c.measureText(t).width+('letterSpacing'in c?0:[...t].length*s*S.ls/100)-(t?s*S.ls/100:0);
-function lines(c,s,max){setF(c,s);const out=[];let ok=true;for(const p of S.text.split('\n')){if(!max||wid(c,p,s)<=max){out.push(p);continue}let cur='';for(let tk of p.match(/[「【]*[\u3000-\u9fff\uf900-\ufaff\uff00-\uffef][ぁぃぅぇぉっゃゅょゎんァィゥェォッャュョヮンー、。！？」】・]*|[^\s\u3000-\u9fff\uf900-\ufaff\uff00-\uffef]+|\s+/g)||[]){if(cur&&wid(c,(cur+tk).trimEnd(),s)>max){out.push(cur.trimEnd());cur='';tk=tk.trimStart()}
+// 数字の直後の i は虚数。日本語の後でも合体するよう、専用の文字 ⅈ に置き換えて描く
+const shown=()=>S.font==='otof'?S.text.replace(/([0-9０-９])[iｉ](?![a-zａ-ｚ0-9０-９])/gi,'$1ⅈ'):S.font==='alma'?S.text.replace(/[AaＡａ]/g,'↊').replace(/[BbＢｂ]/g,'↋'):S.text;   // Alma の A・B は12進数の10と11
+const vert=()=>!!fonts.find(f=>f.id===S.font)?.vert, gap=()=>vert()?0:S.ls;
+const setF=(c,s)=>{c.font=`${s}px "F_${S.font}","Zen Kaku Gothic New",sans-serif`;if('textRendering'in c)c.textRendering='optimizeLegibility';if('letterSpacing'in c)c.letterSpacing=s*gap()/100+'px'};
+const wid=(c,t,s)=>c.measureText(t).width+('letterSpacing'in c?0:[...t].length*s*gap()/100)-(t?s*gap()/100:0);
+function lines(c,s,max){setF(c,s);const out=[];let ok=true;for(const p of shown().split('\n')){if(!max||wid(c,p,s)<=max){out.push(p);continue}let cur='';for(let tk of p.match(/[「【（(]*[\u3000-\u9fff\uf900-\ufaff\uff00-\uffef][ぁぃぅぇぉっゃゅょゎんァィゥェォッャュョヮンー、。！？」】・）)]*|[^\s\u3000-\u9fff\uf900-\ufaff\uff00-\uffef]+|\s+/g)||[]){if(cur&&wid(c,(cur+tk).trimEnd(),s)>max){out.push(cur.trimEnd());cur='';tk=tk.trimStart()}
 while(wid(c,tk,s)>max&&[...tk].length>1){ok=false;const a=[...tk];let n=a.length-1;while(n>1&&wid(c,a.slice(0,n).join(''),s)>max)n--;out.push(a.slice(0,n).join(''));tk=a.slice(n).join('')}cur+=tk}out.push(cur.trimEnd())}return{L:out,ok}}
 function box(c,L,s){setF(c,s);let a=0,d=0,W=0;L.forEach((t,i)=>{const m=c.measureText(t||' '),y=i*s*S.lh/100;W=Math.max(W,wid(c,t,s));if(t){a=Math.max(a,(m.actualBoundingBoxAscent||0)-y);d=Math.max(d,(m.actualBoundingBoxDescent||0)+y)}});return{W,a,d,H:a+d}}
-function layout(c){const pad=S.fr==='none'?.8:.72,mw=S.w*pad,mh=S.h*pad;let s=S.size,L;if(!S.fit)return{s,L:lines(c,s,S.w*.86).L};
-const best=wrap=>{let lo=6,hi=S.h;for(let i=0;i<13;i++){const m=(lo+hi)/2,q=lines(c,m,wrap?mw:0),b=box(c,q.L,m);b.W<=mw&&b.H<=mh&&q.ok?lo=m:hi=m}return lo};
-s=best(false);let w=false;if(s<Math.min(S.w,S.h)*.06){const t=best(true);if(t>s){s=t;w=true}}s=Math.floor(s);return{s,L:lines(c,s,w?mw:0).L}}
+function layout(c){const pad=S.fr==='none'?.8:.72,mw=S.w*pad,mh=S.h*pad;const V=vert(),A=V?mh:mw,B=V?mw:mh,ext=V&&S.turn&&S.link?1.3:0;let s=S.size,L;if(!S.fit)return{s,L:lines(c,s,V?S.h*.8:S.w*.86).L};
+const best=wrap=>{let lo=6,hi=S.h;for(let i=0;i<13;i++){const m=(lo+hi)/2,q=lines(c,m,wrap?A-ext*m:0),b=box(c,q.L,m);b.W+ext*m<=A&&b.H<=B&&q.ok?lo=m:hi=m}return lo};
+s=best(false);let w=false;if(s<Math.min(S.w,S.h)*.06){const t=best(true);if(t>s){s=t;w=true}}s=Math.floor(s);return{s,L:lines(c,s,w?A-ext*s:0).L}}
+function column(t,s,L,W){               // 縦の行を並べ、1行おきに180度回し、柱どうしを線でつなぐ
+const n=L.length,pitch=s*S.lh/100,k=S.dir==='rl'?-1:1,cx=i=>(i-(n-1)/2)*pitch*k,up=i=>S.turn&&i%2===1,e=W/2;
+L.forEach((l,i)=>{t.save();t.translate(cx(i),0);t.rotate(up(i)?-Math.PI/2:Math.PI/2);t.fillText(l,-e,s*.38);t.restore()});
+if(!(S.turn&&S.link))return;t.save();t.lineWidth=s*.05;t.lineCap='round';t.lineJoin='round';
+for(let i=0;i<n-1;i++){const d=up(i)?-1:1,xa=cx(i)+(up(i)?-.12:.12)*s,xb=cx(i+1)+(up(i+1)?-.12:.12)*s,ya=d*(-e+wid(t,L[i],s)+s*.14),yb=d*(e+s*.12),r=Math.min(Math.abs(xb-xa)*.62,s*.52),dx=Math.sign(xb-xa);
+t.beginPath();t.moveTo(xa,L[i]?ya:-yb);t.lineTo(xa,yb);t.bezierCurveTo(xa,yb+d*r*1.15,xb,yb+d*r*1.15,xb,yb);t.lineTo(xb,d*(e+s*.07));t.stroke()}t.restore()}
 function frame(c){const M=Math.min(S.w,S.h),m=M*.062,w=S.w,h=S.h;c.lineWidth=M*.0035;c.lineCap='round';
 if(S.fr==='line'||S.fr==='full'){const q=S.fr==='full'?M*.1:0;for(const[d,l]of[[m,.0045],[m+M*.013,.0018]]){c.lineWidth=M*l;if(!q)c.strokeRect(d,d,w-2*d,h-2*d);else{c.beginPath();c.moveTo(d+q,d);c.lineTo(w-d-q,d);c.moveTo(d+q,h-d);c.lineTo(w-d-q,h-d);c.moveTo(d,d+q);c.lineTo(d,h-d-q);c.moveTo(w-d,d+q);c.lineTo(w-d,h-d-q);c.stroke()}}}
 if(S.fr==='corner'||S.fr==='full')for(const[x,y,a,b]of[[m,m,1,1],[w-m,m,-1,1],[m,h-m,1,-1],[w-m,h-m,-1,-1]]){c.save();c.translate(x,y);c.scale(a*M/1000,b*M/1000);
@@ -158,7 +172,7 @@ function render(){const cv=$('cv'),c=cv.getContext('2d'),b=back();if(cv.width!==
 const lay=mk(S.w,S.h),t=lay.getContext('2d'),M=Math.min(S.w,S.h),{s,L}=layout(t),B=box(t,L,s);
 t.fillStyle=t.strokeStyle=S.ink;if(S.fr!=='none')frame(t);
 t.save();t.translate(S.w/2+S.x*S.w,S.h/2+S.y*S.h);t.rotate(S.rot*Math.PI/180);setF(t,s);const top=-B.H/2+B.a;
-L.forEach((l,i)=>{const w=wid(t,l,s),x=S.al==='left'?-B.W/2:S.al==='right'?B.W/2-w:-w/2,y=top+i*s*S.lh/100;if('letterSpacing'in t||!S.ls)t.fillText(l,x,y);else{let q=x;for(const ch of l){t.fillText(ch,q,y);q+=t.measureText(ch).width+s*S.ls/100}}});t.restore();tb=B;
+if(vert())column(t,s,L,B.W);else L.forEach((l,i)=>{const w=wid(t,l,s),x=S.al==='left'?-B.W/2:S.al==='right'?B.W/2-w:-w/2,y=top+i*s*S.lh/100;if('letterSpacing'in t||!S.ls)t.fillText(l,x,y);else{let q=x;for(const ch of l){t.fillText(ch,q,y);q+=t.measureText(ch).width+s*S.ls/100}}});t.restore();tb=B;
 c.clearRect(0,0,S.w,S.h);c.drawImage(b,0,0);
 const tint=col=>{const q=mk(S.w,S.h),z=q.getContext('2d');z.drawImage(lay,0,0);z.globalCompositeOperation='source-in';z.fillStyle=col;z.fillRect(0,0,S.w,S.h);return q},e=Math.max(1,Math.min(s*.016,M*.004));
 if(S.fx==='ink'){const k=[S.w,S.h,S.seed].join();if(k!==wk){wk=k;const f=noise(S.seed+99),W=Math.min(900,S.w),H=Math.round(W*S.h/S.w);wear=mk(W,H);const z=wear.getContext('2d'),im=z.createImageData(W,H);for(let y=0,i=3;y<H;y++)for(let x=0;x<W;x++,i+=4){const a=f(x*.011,y*.011,3),g=f(x*.32,y*.32,2);im.data[i]=255*Math.min(1,Math.max(0,1.12-Math.max(0,a-.42)*1.5-Math.max(0,g-.63)*2.6*a))}z.putImageData(im,0,0)}
@@ -175,7 +189,7 @@ let q=0;const draw=()=>{keep();if(!q)q=requestAnimationFrame(()=>{q=0;render()})
 /* ---- controls */
 const chips=(id,arr,key,cb)=>{$(id).replaceChildren(...arr.map(([v,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.v=v;b.onclick=()=>{S[key]=v;cb?.();sync()};return b}))};
 const press=(id,v)=>{for(const b of $(id).querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===String(v))};
-function listFonts(){$('fonts').replaceChildren(...fonts.map(f=>{const d=document.createElement('div');d.className='font';const b=document.createElement('button');b.className='pick';b.dataset.v=f.id;const n=document.createElement('b'),i=document.createElement('i');n.textContent=f.name;i.textContent=f.sample||'Abcdeg';i.style.fontFamily=`"F_${f.id}"`;b.append(n,i);b.onclick=()=>{S.font=f.id;if(f.id==='otof'&&S.text===DEF.text)S.text=KANA;else if(f.id!=='otof'&&S.text===KANA)S.text=DEF.text;sync()};d.append(b);
+function listFonts(){$('fonts').replaceChildren(...fonts.map(f=>{const d=document.createElement('div');d.className='font';const b=document.createElement('button');b.className='pick';b.dataset.v=f.id;const n=document.createElement('b'),i=document.createElement('i');n.textContent=f.name;i.textContent=f.sample||'Abcdeg';i.style.fontFamily=`"F_${f.id}"`;if(f.vert)i.style.cssText+=';writing-mode:vertical-rl;font-size:22px;line-height:1.1';b.append(n,i);b.onclick=()=>{S.font=f.id;if(DEMO[f.id]&&Object.values(DEMO).includes(S.text))S.text=DEMO[f.id];sync()};d.append(b);
 if(!f.url){const x=document.createElement('button');x.textContent='削除';x.setAttribute('aria-label',f.name+'を削除');x.onclick=()=>{fonts=fonts.filter(z=>z!==f);document.fonts.delete(f.face);if(S.font===f.id)S.font='lumi';saveFonts();listFonts();sync();say(f.name+' を削除しました')};d.append(x)}return d}))}
 const saveFonts=()=>db.set('fonts',fonts.filter(f=>!f.url).map(({id,name,buf})=>({id,name,buf}))).catch(()=>say('フォントは使えますが、このブラウザには保存できませんでした'));
 async function addFonts(files){for(const x of files){try{const f={id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:x.name.replace(/\.\w+$/,''),buf:await x.arrayBuffer()};await load(f);fonts.push(f);S.font=f.id;say(f.name+' を追加しました')}catch{say(`${x.name} はフォントとして読み込めませんでした。TTF・OTF・WOFFのファイルか確認してください`)}}saveFonts();listFonts();sync()}
@@ -184,14 +198,14 @@ const thumb=k=>{const c=$('bgs').querySelector(`[data-v=${k}] canvas`);if(!c)ret
 $('bgs').replaceChildren(...BG.map(([v,n])=>{const b=document.createElement('button');b.dataset.v=v;const c=mk(160,120);b.append(c,n);b.onclick=()=>{if(v==='image'&&(!bgImg||S.bg==='image'))return $('bfile').click();S.bg=v;sync()};return b}));
 $('inks').replaceChildren(...INK.map(([v,n])=>{const b=document.createElement('button');b.dataset.v=v;b.title=n;b.setAttribute('aria-label',n);b.style.background=v;b.onclick=()=>{S.ink=v;sync()};return b}));
 const ic=document.createElement('input');ic.type='color';ic.id='inkc';ic.setAttribute('aria-label','インクの色を選ぶ');ic.oninput=()=>{S.ink=ic.value;sync()};$('inks').append(ic);
-chips('fx',FX,'fx');chips('fr',FR,'fr');chips('al',AL,'al');
+chips('fx',FX,'fx');chips('fr',FR,'fr');chips('al',AL,'al');chips('dir',[['lr','左の行から'],['rl','右の行から']],'dir');
 $('pre').replaceChildren(...PRE.map(([n,o])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{Object.assign(S,o);sync()};return b}));
 $('sz').replaceChildren(...SZ.map(([n,w,h])=>{const b=document.createElement('button');b.textContent=n;b.dataset.v=w+'x'+h;b.onclick=()=>{S.w=w;S.h=h;S.fit=true;sync()};return b}));
 const UN={age:'%',size:'px',lh:'%',ls:'%',rot:'°'};
-function sync(){press('fonts',S.font);press('bgs',S.bg);press('inks',S.ink);press('fx',S.fx);press('fr',S.fr);press('al',S.al);press('sz',S.w+'x'+S.h);if($('text').value!==S.text)$('text').value=S.text;
+function sync(){press('fonts',S.font);press('bgs',S.bg);press('inks',S.ink);press('fx',S.fx);press('fr',S.fr);press('al',S.al);press('dir',S.dir);$('vsec').hidden=!vert();$('al').hidden=vert();$('ls').closest('label').hidden=vert();$('turn').checked=S.turn;$('link').checked=S.link;press('sz',S.w+'x'+S.h);if($('text').value!==S.text)$('text').value=S.text;
 for(const k in UN){$(k).value=S[k];$(k).nextElementSibling.textContent=S[k]+UN[k]}for(const k of['w','h','fmt','bgc'])$(k).value=S[k];ic.value=S.ink;$('torn').checked=S.torn;$('fit').checked=S.fit;$('solid').hidden=S.bg!=='solid';$('tex').hidden=['solid','clear','image'].includes(S.bg);$('tornl').hidden=!PAPER.includes(S.bg);draw()}
 $('text').oninput=e=>{S.text=e.target.value;draw()};for(const k in UN)$(k).oninput=e=>{S[k]=+e.target.value;if(k==='size'){S.fit=false;$('fit').checked=false}e.target.nextElementSibling.textContent=S[k]+UN[k];draw()};
-for(const k of['torn','fit'])$(k).onchange=e=>{S[k]=e.target.checked;draw()};for(const k of['w','h'])$(k).onchange=e=>{S[k]=Math.min(4096,Math.max(100,Math.round(+e.target.value)||1200));sync()};
+for(const k of['torn','fit','turn','link'])$(k).onchange=e=>{S[k]=e.target.checked;draw()};for(const k of['w','h'])$(k).onchange=e=>{S[k]=Math.min(4096,Math.max(100,Math.round(+e.target.value)||1200));sync()};
 $('bgc').oninput=e=>{S.bgc=e.target.value;draw()};$('fmt').onchange=e=>{S.fmt=e.target.value;keep()};$('seed').onclick=()=>{S.seed=1+Math.random()*9999|0;draw()};$('center').onclick=()=>{S.x=S.y=S.rot=0;sync()};
 let sure=0;$('reset').onclick=e=>{if(!sure){sure=1;e.target.textContent='もう一度押すと文字と設定が最初に戻ります';setTimeout(()=>{sure=0;e.target.textContent='設定を最初に戻す'},4000);return}sure=0;e.target.textContent='設定を最初に戻す';S={...DEF};sync()};
 $('addf').onclick=()=>$('ffile').click();$('ffile').onchange=e=>{addFonts([...e.target.files]);e.target.value=''};$('bfile').onchange=e=>{if(e.target.files[0])setImg(e.target.files[0],true);e.target.value=''};
