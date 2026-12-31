@@ -39,7 +39,7 @@ h2{font-size:17px;line-height:1.3;margin:22px 0 10px}h2:first-child{margin-top:6
 .note{font-size:14px;color:var(--sub);margin:8px 0 0}.warn{color:var(--mark);font-weight:500}
 textarea{width:100%;min-height:96px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--soft);resize:vertical;display:block}
 input[type=text],input[type=search]{width:100%;background:var(--soft)}
-label.f{display:grid;grid-template-columns:7em minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:15px;margin-top:10px}label.f output{text-align:right;font-size:14px;color:var(--sub)}
+label.f{display:grid;grid-template-columns:4.4em minmax(0,1fr) 6em;gap:10px;align-items:center;font-size:15px;margin-top:10px}label.f+.row{margin-top:12px}.nu{display:flex;align-items:center;gap:5px}.nu input{flex:1;width:0;min-height:44px;padding:6px 8px;text-align:right;border:1px solid var(--line);border-radius:6px;background:var(--soft);font-size:16px;appearance:textfield;-moz-appearance:textfield}.nu input::-webkit-inner-spin-button,.nu input::-webkit-outer-spin-button{appearance:none;margin:0}.nu i{font-style:normal;font-size:14px;color:var(--sub);width:1.2em}
 input[type=range]{width:100%;height:32px;accent-color:var(--mark);margin:0}input[type=checkbox]{width:20px;height:20px;accent-color:var(--mark);margin:0}
 .ck{display:inline-flex;gap:8px;align-items:center;min-height:44px;margin-right:10px;cursor:pointer}
 input[type=color]{width:52px;height:44px;padding:3px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
@@ -77,10 +77,10 @@ input[type=color]{width:52px;height:44px;padding:3px;border:1px solid var(--line
 #inks button{width:44px;padding:0;border-radius:50%}#inks [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--bg)}
 dialog{border:0;border-radius:10px;padding:20px;max-width:min(92vw,820px);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}dialog img{max-width:100%;max-height:62vh;display:block;margin:12px auto;-webkit-touch-callout:default}
 @media(max-width:900px){html,body{height:auto}main{display:block}#stage{position:sticky;top:0;z-index:3;height:42vh;height:42dvh;min-height:250px;padding-block:10px;gap:6px}#panel{overflow:visible;padding-inline:16px}#panel section{max-width:640px;margin-inline:auto}#tabs{position:static}h1{font-size:21px}#stage button{padding-inline:12px}#msg{font-size:13px}}</style>
-<section id="p-sty" hidden><h2>おまかせ</h2><div class="row" id="pre"></div><h2>紙</h2><div id="bgs"></div><label class="f">古び具合<input type="range" id="age" min="0" max="100"><output></output></label><div class="row"><button id="seed">別の模様にする</button><label class="ck"><input type="checkbox" id="torn">端をちぎる</label></div>
+<section id="p-sty" hidden><h2>おまかせ</h2><div class="row" id="pre"></div><h2>紙</h2><div id="bgs"></div><label class="f">古び具合<input type="range" id="age" min="0" max="100"><span class="nu"><input type="number" id="age-n" min="0" max="100" step="1" aria-label="古び具合の数値（%）"><i>%</i></span></label><div class="row"><button id="seed">別の模様にする</button><label class="ck"><input type="checkbox" id="torn">端をちぎる</label></div>
 <h2>墨</h2><div class="row" id="inks"></div><div class="row" id="fx"></div>
-<h2>組み方</h2><div class="row" id="gk"></div><label class="ck"><input type="checkbox" id="fit">大きさを自動で合わせる</label><label class="f">大きさ<input type="range" id="size" min="30" max="700"><output></output></label><label class="f">行間<input type="range" id="lh" min="105" max="220"><output></output></label><label class="f">字間<input type="range" id="ls" min="-5" max="60"><output></output></label>
-<h2>枠飾り</h2><div class="row" id="fr"></div><h2>画像の大きさ</h2><div class="row" id="sz"></div></section>
+<h2>組み方</h2><div class="row" id="gk"></div><label class="ck"><input type="checkbox" id="fit">大きさを自動で合わせる</label><label class="f">大きさ<input type="range" id="size" min="30" max="700"><span class="nu"><input type="number" id="size-n" min="10" max="2000" step="1" aria-label="大きさの数値（px）"><i>px</i></span></label><label class="f">行間<input type="range" id="lh" min="105" max="220"><span class="nu"><input type="number" id="lh-n" min="80" max="400" step="1" aria-label="行間の数値（%）"><i>%</i></span></label><label class="f">字間<input type="range" id="ls" min="-5" max="60"><span class="nu"><input type="number" id="ls-n" min="-20" max="200" step="1" aria-label="字間の数値（%）"><i>%</i></span></label>
+<h2>枠飾り</h2><div class="row" id="fr"></div><h2>画像の大きさ</h2><div class="row" id="sz"></div><div class="row"><span class="nu" style="width:7em"><input type="number" id="w" min="200" max="4000" aria-label="画像の幅"></span>×<span class="nu" style="width:7em"><input type="number" id="h" min="200" max="4000" aria-label="画像の高さ"></span>px</div></section>
 </div></main>
 <dialog id="dlg"><p id="dmsg" style="margin:0"></p><img id="dimg" alt="保存する画像"><button id="dclose">閉じる</button></dialog>
 <script src="data.js"></script><script src="engine.js"></script><script src="paper.js"></script>
@@ -155,7 +155,7 @@ W.forEach((l,i)=>{const lw=l.reduce((a,c)=>a+c.w+ls,-ls)*s;let p=S.vert?(S.h-(W.
 l.forEach((c,ci)=>{t.font=c.u?U:F;const a=c.w*s;if(S.vert){const cx=q,cy=p;t.save();if(ROT.has(c.ch)){t.translate(cx+s/2,cy+a/2);t.rotate(Math.PI/2);t.fillText(c.ch,-s/2,s*.38)}else if(/[、。]/.test(c.ch))t.fillText(c.ch,cx+s*.6,cy+s*.88-s*.62);else if(c.p)t.fillText(c.ch,cx,cy+s*.88-(s-a)/2);else t.fillText(c.ch,cx,cy+s*.88);t.restore();
 if(S.gloss&&c.l){t.font=G;const ch=[...c.l],z=Math.min(s*.17,s*.95/ch.length);t.font=`500 ${z}px "Zen Kaku Gothic New",sans-serif`;ch.forEach((k,m)=>{const y=cy+s*.5-ch.length*z/2+m*z+z*.88;t.save();if(/[〜（）()ー]/.test(k)){t.translate(cx+s*1.03+z/2,y-z*.38);t.rotate(Math.PI/2);t.fillText(k,-z/2,z*.38)}else t.fillText(k,cx+s*1.03,y);t.restore()})}}
 else{const off=c.p?/[「（【]/.test(c.ch)?-(s-a):/[、。」）】]/.test(c.ch)?0:-(s-a)/2:0;t.fillText(c.ch,p+off,q+s*.88);if(S.gloss&&c.l){t.font=G;const span=((c.n||1)*(1+ls)-ls)*s,m=t.measureText(c.l).width,k=Math.min(1,(span+s*ls*.8)*.99/m);t.font=`500 ${s*.17*k}px "Zen Kaku Gothic New",sans-serif`;t.textAlign='center';t.fillText(c.l,p+span/2,q+s*1.16);t.textAlign='start'}}p+=a+ls*s})});
-inkOn(c,lay,b,S,s);cv.classList.toggle('chk',S.bg==='clear');if(S.fit){S.size=s;$('size').value=s;$('size').nextElementSibling.textContent=Math.round(s)+'px'}
+inkOn(c,lay,b,S,s);cv.classList.toggle('chk',S.bg==='clear');if(S.fit){S.size=s;$('size').value=s;num('size')}
 cv.setAttribute('aria-label','Kiseruno-Alfeldで書いた文：'+seq.filter(x=>x.k!=='br').map(lab).join(' '))}
 let rq=0,ready=false;const draw=()=>{store.set('s',S);if(ready&&!rq)rq=requestAnimationFrame(()=>{rq=0;render()})};
 
@@ -170,10 +170,15 @@ $('inks').replaceChildren(...INK.map(([v,n])=>{const b=el('button',{title:n});b.
 const ic=el('input',{type:'color',id:'inkc'});ic.setAttribute('aria-label','墨の色を選ぶ');ic.oninput=()=>{S.ink=ic.value;sync()};$('inks').append(ic);
 $('ex').replaceChildren(...EX.map(t=>{const b=el('button',{textContent:t.length>13?t.slice(0,12)+'…':t,title:t,style:'font-size:14px;flex:none'});b.onclick=()=>{S.text=$('text').value=t;make()};return b}));
 for(const b of $('face').children)b.onclick=()=>{S.face=b.dataset.v;sync()};
-const UN={age:'%',size:'px',lh:'%',ls:'%'};
-function sync(){document.body.classList.toggle('sosho',S.face==='s');press('face',S.face);press('bgs',S.bg);press('inks',S.ink);press('fx',S.fx);press('gk',S.gloss?S.gk:'n');press('fr',S.fr);press('sz',S.w+'x'+S.h);ic.value=S.ink;$('vert').setAttribute('aria-pressed',S.vert);for(const k in UN){$(k).value=S[k];$(k).nextElementSibling.textContent=Math.round(S[k])+UN[k]}for(const k of['torn','fit'])$(k).checked=S[k];draw()}
-for(const k in UN)$(k).oninput=e=>{S[k]=+e.target.value;if(k==='size'){S.fit=false;$('fit').checked=false}e.target.nextElementSibling.textContent=S[k]+UN[k];draw()};
+const UN=['age','size','lh','ls'];
+function num(k){const n=$(k+'-n');if(n!==document.activeElement)n.value=Math.round(S[k])}
+const setv=(k,v)=>{S[k]=v;if(k==='size'){S.fit=false;$('fit').checked=false}draw()};
+function sync(){document.body.classList.toggle('sosho',S.face==='s');press('face',S.face);press('bgs',S.bg);press('inks',S.ink);press('fx',S.fx);press('gk',S.gloss?S.gk:'n');press('fr',S.fr);press('sz',S.w+'x'+S.h);for(const k of['w','h'])if($(k)!==document.activeElement)$(k).value=S[k];ic.value=S.ink;$('vert').setAttribute('aria-pressed',S.vert);for(const k of UN){$(k).value=S[k];num(k)}for(const k of['torn','fit'])$(k).checked=S[k];draw()}
+for(const k of UN){const n=$(k+'-n');$(k).oninput=e=>{setv(k,+e.target.value);num(k)};
+n.onfocus=()=>n.select();n.oninput=()=>{const v=n.valueAsNumber;if(v>=+n.min&&v<=+n.max){setv(k,v);$(k).value=v}};   // 打っている途中の、範囲外の数は待つ
+n.onchange=()=>{const v=n.valueAsNumber;if(Number.isFinite(v)){const c=Math.max(+n.min,Math.min(+n.max,Math.round(v)));if(c!==S[k])setv(k,c);$(k).value=c}n.value=Math.round(S[k])};n.onkeydown=e=>{if(e.key==='Enter')n.blur()}}
 for(const k of['torn','fit'])$(k).onchange=e=>{S[k]=e.target.checked;draw()};
+for(const k of['w','h']){$(k).onfocus=e=>e.target.select();$(k).onchange=e=>{const v=e.target.valueAsNumber;if(Number.isFinite(v))S[k]=Math.max(200,Math.min(4000,Math.round(v)));e.target.value=S[k];sync()};$(k).onkeydown=e=>{if(e.key==='Enter')e.target.blur()}}
 $('seed').onclick=()=>{S.seed=1+Math.random()*9999|0;draw()};$('vert').onclick=()=>{S.vert=!S.vert;sync()};
 $('text').oninput=e=>{S.text=e.target.value;make()};$('redo').onclick=make;$('addw').onclick=()=>{picking='add';sel=-1;show();$('tool').scrollIntoView({block:'nearest'})};
 $('copy').onclick=async()=>{const t=seq.map(K.glyph).join('');try{await navigator.clipboard.writeText(t);say('文字をコピーしました')}catch{say('このブラウザではコピーできませんでした')}};
