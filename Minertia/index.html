@@ -71,7 +71,7 @@ dialog{border:0;border-radius:10px;padding:20px;max-width:min(92vw,820px);backgr
 <div class="row" id="solid"><label class="ck">背景の色 <input type="color" id="bgc"></label></div>
 <div id="tex"><label class="f">古び具合<input type="range" id="age" min="0" max="100"><span class="nu"><input type="number" id="age-n" min="0" max="100" step="1" aria-label="古び具合の数値（%）"><i>%</i></span></label><div class="row"><button id="seed">別の模様にする</button><label class="ck" id="tornl"><input type="checkbox" id="torn">端をちぎる</label></div></div></section>
 <section><h2>インク</h2><div class="row" id="inks"></div><div class="row" id="fx"></div></section>
-<section id="vsec" hidden><h2>縦書きと折り返し</h2><label class="ck"><input type="checkbox" id="turn">1行ごとに180度回す</label><label class="ck"><input type="checkbox" id="link">折り返しを線でつなぐ</label><div class="row" id="dir"></div><p class="note">上から下、次の行は下から上へと、折り返しながら読みます。</p></section>
+<section id="vsec" hidden><h2>縦書きと折り返し</h2><label class="ck"><input type="checkbox" id="turn">1行ごとに180度回す</label><label class="ck"><input type="checkbox" id="link">折り返しを線でつなぐ</label><label class="ck"><input type="checkbox" id="vtop">紙の上端に揃える</label><div class="row" id="dir"></div><p class="note">上から下、次の行は下から上へと、折り返しながら読みます。空行をはさんでも、向きは交互に続きます。</p></section>
 <section><h2>文字の組み方</h2><label class="ck"><input type="checkbox" id="fit">大きさを自動で合わせる</label>
 <label class="f">大きさ<input type="range" id="size" min="12" max="800"><span class="nu"><input type="number" id="size-n" min="8" max="2000" step="1" aria-label="大きさの数値（px）"><i>px</i></span></label><label class="f">行間<input type="range" id="lh" min="70" max="250"><span class="nu"><input type="number" id="lh-n" min="50" max="400" step="1" aria-label="行間の数値（%）"><i>%</i></span></label><label class="f">字間<input type="range" id="ls" min="-10" max="60"><span class="nu"><input type="number" id="ls-n" min="-20" max="200" step="1" aria-label="字間の数値（%）"><i>%</i></span></label><label class="f">傾き<input type="range" id="rot" min="-30" max="30"><span class="nu"><input type="number" id="rot-n" min="-180" max="180" step="1" aria-label="傾きの数値（°）"><i>°</i></span></label>
 <div class="row" id="al"></div><div class="row"><button id="center">位置を中央に戻す</button></div></section>
@@ -83,7 +83,7 @@ dialog{border:0;border-radius:10px;padding:20px;max-width:min(92vw,820px);backgr
 <dialog id="dlg"><p id="dmsg" style="margin:0"></p><img id="dimg" alt="保存する画像"><button id="dclose">閉じる</button></dialog>
 <script>
 {
-const $=i=>document.getElementById(i), DEF={text:'The Crown of\nEternal Night',font:'lumi',bg:'parch',bgc:'#f4d9c6',age:50,seed:7,torn:true,ink:'#2b160c',fx:'ink',fit:true,size:160,lh:120,ls:0,rot:0,al:'center',fr:'corner',w:1600,h:1200,x:0,y:0,fmt:'png',turn:true,link:true,dir:'lr'};
+const $=i=>document.getElementById(i), DEF={text:'The Crown of\nEternal Night',font:'lumi',bg:'parch',bgc:'#f4d9c6',age:50,seed:7,torn:true,ink:'#2b160c',fx:'ink',fit:true,size:160,lh:120,ls:0,rot:0,al:'center',fr:'corner',w:1600,h:1200,x:0,y:0,fmt:'png',turn:true,link:true,vtop:false,dir:'lr'};
 // 文字がどれかの見本のままなら、選んだフォントに合う見本へ切り替える
 const DEMO={lumi:DEF.text,kavk:DEF.text,otof:'むかしむかし\nあるところに',alma:'Ναὸς τοῦ\nφωτός',mekg:'산과 별\n노래하는 밤',solc:'El drac dorm\na la muntanya.\nL’aigua canta\ni la lluna mira.'};
 let S={...DEF}, fonts=[{id:'lumi',name:'Luminoble',url:'fonts/Luminoble-Regular.ttf'},{id:'kavk',name:'Kavkara',url:'fonts/Kavkara-Regular.ttf'},{id:'otof',name:'Otofuda',url:'fonts/Otofuda-Regular.ttf',sample:'おとふだ'},{id:'alma',name:'Alma',url:'fonts/Alma-Regular.ttf',sample:'Ναός'},{id:'mekg',name:'Mekong',url:'fonts/Mekong-Regular.ttf',sample:'산과별'},{id:'solc',name:'Solcada',url:'fonts/Solcada-Regular.ttf',sample:'món',vert:true}], bgImg=null;
@@ -156,11 +156,18 @@ function layout(c){const pad=S.fr==='none'?.8:.72,mw=S.w*pad,mh=S.h*pad;const V=
 const best=wrap=>{let lo=6,hi=S.h;for(let i=0;i<13;i++){const m=(lo+hi)/2,q=lines(c,m,wrap?A-ext*m:0),b=box(c,q.L,m);b.W+ext*m<=A&&b.H<=B&&q.ok?lo=m:hi=m}return lo};
 s=best(false);let w=false;if(s<Math.min(S.w,S.h)*.06){const t=best(true);if(t>s){s=t;w=true}}s=Math.floor(s);return{s,L:lines(c,s,w?A-ext*s:0).L}}
 function column(t,s,L,W){               // 縦の行を並べ、1行おきに180度回し、柱どうしを線でつなぐ
-const n=L.length,pitch=s*S.lh/100,k=S.dir==='rl'?-1:1,cx=i=>(i-(n-1)/2)*pitch*k,up=i=>S.turn&&i%2===1,e=W/2;
-L.forEach((l,i)=>{t.save();t.translate(cx(i),0);t.rotate(up(i)?-Math.PI/2:Math.PI/2);t.fillText(l,-e,s*.38);t.restore()});
-if(!(S.turn&&S.link))return;t.save();t.lineWidth=s*.05;t.lineCap='round';t.lineJoin='round';
-for(let i=0;i<n-1;i++){const d=up(i)?-1:1,xa=cx(i)+(up(i)?-.12:.12)*s,xb=cx(i+1)+(up(i+1)?-.12:.12)*s,ya=d*(-e+wid(t,L[i],s)+s*.14),yb=d*(e+s*.12),r=Math.min(Math.abs(xb-xa)*.62,s*.52),dx=Math.sign(xb-xa);
-t.beginPath();t.moveTo(xa,L[i]?ya:-yb);t.lineTo(xa,yb);t.bezierCurveTo(xa,yb+d*r*1.15,xb,yb+d*r*1.15,xb,yb);t.lineTo(xb,d*(e+s*.07));t.stroke()}t.restore()}
+const n=L.length,pitch=s*S.lh/100,k=S.dir==='rl'?-1:1,cx=i=>(i-(n-1)/2)*pitch*k,M=Math.min(S.w,S.h),w=L.map(l=>wid(t,l,s));
+const act=L.map((l,i)=>i).filter(i=>L[i].trim()),no=[];act.forEach((i,q)=>no[i]=q);      // 空行は、向きを決める数に入れない
+const up=i=>S.turn&&no[i]%2===1,link=S.turn&&S.link;
+// 上端に揃えるとき：紙の上の余白から始める。上に折り返しの線が来るなら、そのぶんも空ける
+const arc=link&&act.length>2?s*.6:0,base=-S.h/2+M*(S.fr==='none'?.08:.12)+arc;
+// 端の行が角飾りに届くときは、紙に収まる範囲で飾りの下から始める
+const far=Math.max(0,...act.map(i=>Math.abs(cx(i))))+s*.4,low=S.h*.36-W-(link?s*.6:0),y0=!S.vtop?-W/2:/corner|full/.test(S.fr)&&far>S.w/2-M*.24?Math.max(base,Math.min(-S.h/2+M*.23+arc,low)):base;
+const from=i=>up(i)?(S.vtop?y0+w[i]:W/2):y0,to=i=>up(i)?from(i)-w[i]:from(i)+w[i],sx=i=>cx(i)+(up(i)?-.12:.12)*s;
+for(const i of act){t.save();t.translate(cx(i),0);t.rotate(up(i)?-Math.PI/2:Math.PI/2);t.fillText(L[i],up(i)?-from(i):from(i),s*.38);t.restore()}
+if(!link)return;t.save();t.lineWidth=s*.05;t.lineCap='round';t.lineJoin='round';
+for(let q=0;q<act.length-1;q++){const i=act[q],j=act[q+1],d=up(i)?-1:1,xa=sx(i),xb=sx(j),e=d>0?Math.max(to(i),from(j)):Math.min(to(i),from(j)),yb=e+d*s*.12,r=Math.min(Math.abs(xb-xa)*.62,s*.52);
+t.beginPath();t.moveTo(xa,to(i)+d*s*.14);t.lineTo(xa,yb);t.bezierCurveTo(xa,yb+d*r*1.15,xb,yb+d*r*1.15,xb,yb);t.lineTo(xb,from(j)+d*s*.07);t.stroke()}t.restore()}
 function frame(c){const M=Math.min(S.w,S.h),m=M*.062,w=S.w,h=S.h;c.lineWidth=M*.0035;c.lineCap='round';
 if(S.fr==='line'||S.fr==='full'){const q=S.fr==='full'?M*.1:0;for(const[d,l]of[[m,.0045],[m+M*.013,.0018]]){c.lineWidth=M*l;if(!q)c.strokeRect(d,d,w-2*d,h-2*d);else{c.beginPath();c.moveTo(d+q,d);c.lineTo(w-d-q,d);c.moveTo(d+q,h-d);c.lineTo(w-d-q,h-d);c.moveTo(d,d+q);c.lineTo(d,h-d-q);c.moveTo(w-d,d+q);c.lineTo(w-d,h-d-q);c.stroke()}}}
 if(S.fr==='corner'||S.fr==='full')for(const[x,y,a,b]of[[m,m,1,1],[w-m,m,-1,1],[m,h-m,1,-1],[w-m,h-m,-1,-1]]){c.save();c.translate(x,y);c.scale(a*M/1000,b*M/1000);
@@ -204,12 +211,12 @@ $('sz').replaceChildren(...SZ.map(([n,w,h])=>{const b=document.createElement('bu
 const UN=['age','size','lh','ls','rot'];
 function num(k){const n=$(k+'-n');if(n!==document.activeElement)n.value=Math.round(S[k])}
 const setv=(k,v)=>{S[k]=v;if(k==='size'){S.fit=false;$('fit').checked=false}draw()};
-function sync(){press('fonts',S.font);press('bgs',S.bg);press('inks',S.ink);press('fx',S.fx);press('fr',S.fr);press('al',S.al);press('dir',S.dir);$('vsec').hidden=!vert();$('al').hidden=vert();$('ls').closest('label').hidden=vert();$('turn').checked=S.turn;$('link').checked=S.link;press('sz',S.w+'x'+S.h);if($('text').value!==S.text)$('text').value=S.text;
+function sync(){press('fonts',S.font);press('bgs',S.bg);press('inks',S.ink);press('fx',S.fx);press('fr',S.fr);press('al',S.al);press('dir',S.dir);$('vsec').hidden=!vert();$('al').hidden=vert();$('ls').closest('label').hidden=vert();$('turn').checked=S.turn;$('link').checked=S.link;$('vtop').checked=S.vtop;press('sz',S.w+'x'+S.h);if($('text').value!==S.text)$('text').value=S.text;
 for(const k of UN){$(k).value=S[k];num(k)}for(const k of['w','h','fmt','bgc'])$(k).value=S[k];ic.value=S.ink;$('torn').checked=S.torn;$('fit').checked=S.fit;$('solid').hidden=S.bg!=='solid';$('tex').hidden=['solid','clear','image'].includes(S.bg);$('tornl').hidden=!PAPER.includes(S.bg);draw()}
 $('text').oninput=e=>{S.text=e.target.value;draw()};for(const k of UN){const n=$(k+'-n');$(k).oninput=e=>{setv(k,+e.target.value);num(k)};
 n.onfocus=()=>n.select();n.oninput=()=>{const v=n.valueAsNumber;if(v>=+n.min&&v<=+n.max){setv(k,v);$(k).value=v}};   // 打っている途中の、範囲外の数は待つ
 n.onchange=()=>{const v=n.valueAsNumber;if(Number.isFinite(v)){const c=Math.max(+n.min,Math.min(+n.max,Math.round(v)));if(c!==S[k])setv(k,c);$(k).value=c}n.value=Math.round(S[k])};n.onkeydown=e=>{if(e.key==='Enter')n.blur()}}
-for(const k of['torn','fit','turn','link'])$(k).onchange=e=>{S[k]=e.target.checked;draw()};for(const k of['w','h'])$(k).onchange=e=>{S[k]=Math.min(4096,Math.max(100,Math.round(+e.target.value)||1200));sync()};
+for(const k of['torn','fit','turn','link','vtop'])$(k).onchange=e=>{S[k]=e.target.checked;draw()};for(const k of['w','h'])$(k).onchange=e=>{S[k]=Math.min(4096,Math.max(100,Math.round(+e.target.value)||1200));sync()};
 $('bgc').oninput=e=>{S.bgc=e.target.value;draw()};$('fmt').onchange=e=>{S.fmt=e.target.value;keep()};$('seed').onclick=()=>{S.seed=1+Math.random()*9999|0;draw()};$('center').onclick=()=>{S.x=S.y=S.rot=0;sync()};
 let sure=0;$('reset').onclick=e=>{if(!sure){sure=1;e.target.textContent='もう一度押すと文字と設定が最初に戻ります';setTimeout(()=>{sure=0;e.target.textContent='設定を最初に戻す'},4000);return}sure=0;e.target.textContent='設定を最初に戻す';S={...DEF};sync()};
 $('addf').onclick=()=>$('ffile').click();$('ffile').onchange=e=>{addFonts([...e.target.files]);e.target.value=''};$('bfile').onchange=e=>{if(e.target.files[0])setImg(e.target.files[0],true);e.target.value=''};
