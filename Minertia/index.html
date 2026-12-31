@@ -41,7 +41,7 @@ section{padding-bottom:20px;margin-bottom:18px;border-bottom:1px solid var(--lin
 h2{font-size:17px;line-height:1.3;margin:0 0 10px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row+.row,label.f{margin-top:12px}
 textarea{width:100%;min-height:104px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--soft);resize:vertical;display:block}
-label.f{display:grid;grid-template-columns:7em minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:15px}label.f output{text-align:right;font-size:14px;color:var(--sub)}
+label.f{display:grid;grid-template-columns:4.4em minmax(0,1fr) 6em;gap:10px;align-items:center;font-size:15px}label.f+.row{margin-top:12px}.nu{display:flex;align-items:center;gap:5px}.nu input{flex:1;width:0;min-height:44px;padding:6px 8px;text-align:right;border:1px solid var(--line);border-radius:6px;background:var(--soft);font-size:16px;appearance:textfield;-moz-appearance:textfield}.nu input::-webkit-inner-spin-button,.nu input::-webkit-outer-spin-button{appearance:none;margin:0}.nu i{font-style:normal;font-size:14px;color:var(--sub);width:1.2em}
 input[type=range]{width:100%;height:32px;accent-color:var(--hot);margin:0}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot);margin:0}
 .ck{display:inline-flex;gap:8px;align-items:center;min-height:44px;margin-right:12px;cursor:pointer}
@@ -69,11 +69,11 @@ dialog{border:0;border-radius:10px;padding:20px;max-width:min(92vw,820px);backgr
 <section><h2>おまかせの組み合わせ</h2><div class="row" id="pre"></div></section>
 <section><h2>背景</h2><div id="bgs"></div><input type="file" id="bfile" accept="image/*" hidden>
 <div class="row" id="solid"><label class="ck">背景の色 <input type="color" id="bgc"></label></div>
-<div id="tex"><label class="f">古び具合<input type="range" id="age" min="0" max="100"><output></output></label><div class="row"><button id="seed">別の模様にする</button><label class="ck" id="tornl"><input type="checkbox" id="torn">端をちぎる</label></div></div></section>
+<div id="tex"><label class="f">古び具合<input type="range" id="age" min="0" max="100"><span class="nu"><input type="number" id="age-n" min="0" max="100" step="1" aria-label="古び具合の数値（%）"><i>%</i></span></label><div class="row"><button id="seed">別の模様にする</button><label class="ck" id="tornl"><input type="checkbox" id="torn">端をちぎる</label></div></div></section>
 <section><h2>インク</h2><div class="row" id="inks"></div><div class="row" id="fx"></div></section>
 <section id="vsec" hidden><h2>縦書きと折り返し</h2><label class="ck"><input type="checkbox" id="turn">1行ごとに180度回す</label><label class="ck"><input type="checkbox" id="link">折り返しを線でつなぐ</label><div class="row" id="dir"></div><p class="note">上から下、次の行は下から上へと、折り返しながら読みます。</p></section>
 <section><h2>文字の組み方</h2><label class="ck"><input type="checkbox" id="fit">大きさを自動で合わせる</label>
-<label class="f">大きさ<input type="range" id="size" min="12" max="800"><output></output></label><label class="f">行間<input type="range" id="lh" min="70" max="250"><output></output></label><label class="f">字間<input type="range" id="ls" min="-10" max="60"><output></output></label><label class="f">傾き<input type="range" id="rot" min="-30" max="30"><output></output></label>
+<label class="f">大きさ<input type="range" id="size" min="12" max="800"><span class="nu"><input type="number" id="size-n" min="8" max="2000" step="1" aria-label="大きさの数値（px）"><i>px</i></span></label><label class="f">行間<input type="range" id="lh" min="70" max="250"><span class="nu"><input type="number" id="lh-n" min="50" max="400" step="1" aria-label="行間の数値（%）"><i>%</i></span></label><label class="f">字間<input type="range" id="ls" min="-10" max="60"><span class="nu"><input type="number" id="ls-n" min="-20" max="200" step="1" aria-label="字間の数値（%）"><i>%</i></span></label><label class="f">傾き<input type="range" id="rot" min="-30" max="30"><span class="nu"><input type="number" id="rot-n" min="-180" max="180" step="1" aria-label="傾きの数値（°）"><i>°</i></span></label>
 <div class="row" id="al"></div><div class="row"><button id="center">位置を中央に戻す</button></div></section>
 <section><h2>枠飾り</h2><div class="row" id="fr"></div></section>
 <section><h2>画像の大きさ</h2><div class="row" id="sz"></div><div class="row"><input type="number" id="w" aria-label="幅" min="100" max="4096"><span>×</span><input type="number" id="h" aria-label="高さ" min="100" max="4096"><span>px</span></div></section>
@@ -182,7 +182,7 @@ else if(S.fx==='carve'){c.save();c.globalAlpha=.6;c.drawImage(tint('#ffffff'),e*
 else if(S.fx==='glow'){const col=S.ink==='#ffffff'?'#7fb2ff':S.ink;c.save();c.shadowColor=col;for(const q of[.05,.022,.008]){c.shadowBlur=M*q;c.drawImage(lay,0,0)}c.restore();c.globalAlpha=.55;c.drawImage(tint('#ffffff'),0,0);c.globalAlpha=1}
 else c.drawImage(lay,0,0);
 if(PAPER.includes(S.bg)&&S.torn){c.globalCompositeOperation='destination-in';c.drawImage(b,0,0);c.globalCompositeOperation='source-over'}
-cv.classList.toggle('chk',S.bg==='clear');if(S.fit){S.size=s;$('size').value=s;$('size').nextElementSibling.textContent=s+'px'}
+cv.classList.toggle('chk',S.bg==='clear');if(S.fit){S.size=s;$('size').value=s;num('size')}
 const F=fonts.find(f=>f.id===S.font),mi=F?.has?[...new Set(S.text.replace(/\s/g,''))].filter(x=>!F.has(x.codePointAt(0))):[];$('miss').hidden=!mi.length;$('miss').textContent=mi.length?`このフォントにない文字があり、普通の文字で表示しています： ${mi.slice(0,24).join(' ')}`:''}
 let q=0;const draw=()=>{keep();if(!q)q=requestAnimationFrame(()=>{q=0;render()})};
 
@@ -201,10 +201,14 @@ const ic=document.createElement('input');ic.type='color';ic.id='inkc';ic.setAttr
 chips('fx',FX,'fx');chips('fr',FR,'fr');chips('al',AL,'al');chips('dir',[['lr','左の行から'],['rl','右の行から']],'dir');
 $('pre').replaceChildren(...PRE.map(([n,o])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{Object.assign(S,o);sync()};return b}));
 $('sz').replaceChildren(...SZ.map(([n,w,h])=>{const b=document.createElement('button');b.textContent=n;b.dataset.v=w+'x'+h;b.onclick=()=>{S.w=w;S.h=h;S.fit=true;sync()};return b}));
-const UN={age:'%',size:'px',lh:'%',ls:'%',rot:'°'};
+const UN=['age','size','lh','ls','rot'];
+function num(k){const n=$(k+'-n');if(n!==document.activeElement)n.value=Math.round(S[k])}
+const setv=(k,v)=>{S[k]=v;if(k==='size'){S.fit=false;$('fit').checked=false}draw()};
 function sync(){press('fonts',S.font);press('bgs',S.bg);press('inks',S.ink);press('fx',S.fx);press('fr',S.fr);press('al',S.al);press('dir',S.dir);$('vsec').hidden=!vert();$('al').hidden=vert();$('ls').closest('label').hidden=vert();$('turn').checked=S.turn;$('link').checked=S.link;press('sz',S.w+'x'+S.h);if($('text').value!==S.text)$('text').value=S.text;
-for(const k in UN){$(k).value=S[k];$(k).nextElementSibling.textContent=S[k]+UN[k]}for(const k of['w','h','fmt','bgc'])$(k).value=S[k];ic.value=S.ink;$('torn').checked=S.torn;$('fit').checked=S.fit;$('solid').hidden=S.bg!=='solid';$('tex').hidden=['solid','clear','image'].includes(S.bg);$('tornl').hidden=!PAPER.includes(S.bg);draw()}
-$('text').oninput=e=>{S.text=e.target.value;draw()};for(const k in UN)$(k).oninput=e=>{S[k]=+e.target.value;if(k==='size'){S.fit=false;$('fit').checked=false}e.target.nextElementSibling.textContent=S[k]+UN[k];draw()};
+for(const k of UN){$(k).value=S[k];num(k)}for(const k of['w','h','fmt','bgc'])$(k).value=S[k];ic.value=S.ink;$('torn').checked=S.torn;$('fit').checked=S.fit;$('solid').hidden=S.bg!=='solid';$('tex').hidden=['solid','clear','image'].includes(S.bg);$('tornl').hidden=!PAPER.includes(S.bg);draw()}
+$('text').oninput=e=>{S.text=e.target.value;draw()};for(const k of UN){const n=$(k+'-n');$(k).oninput=e=>{setv(k,+e.target.value);num(k)};
+n.onfocus=()=>n.select();n.oninput=()=>{const v=n.valueAsNumber;if(v>=+n.min&&v<=+n.max){setv(k,v);$(k).value=v}};   // 打っている途中の、範囲外の数は待つ
+n.onchange=()=>{const v=n.valueAsNumber;if(Number.isFinite(v)){const c=Math.max(+n.min,Math.min(+n.max,Math.round(v)));if(c!==S[k])setv(k,c);$(k).value=c}n.value=Math.round(S[k])};n.onkeydown=e=>{if(e.key==='Enter')n.blur()}}
 for(const k of['torn','fit','turn','link'])$(k).onchange=e=>{S[k]=e.target.checked;draw()};for(const k of['w','h'])$(k).onchange=e=>{S[k]=Math.min(4096,Math.max(100,Math.round(+e.target.value)||1200));sync()};
 $('bgc').oninput=e=>{S.bgc=e.target.value;draw()};$('fmt').onchange=e=>{S.fmt=e.target.value;keep()};$('seed').onclick=()=>{S.seed=1+Math.random()*9999|0;draw()};$('center').onclick=()=>{S.x=S.y=S.rot=0;sync()};
 let sure=0;$('reset').onclick=e=>{if(!sure){sure=1;e.target.textContent='もう一度押すと文字と設定が最初に戻ります';setTimeout(()=>{sure=0;e.target.textContent='設定を最初に戻す'},4000);return}sure=0;e.target.textContent='設定を最初に戻す';S={...DEF};sync()};
