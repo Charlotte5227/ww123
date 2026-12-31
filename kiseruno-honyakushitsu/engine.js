@@ -147,12 +147,23 @@ function toks(s){
 const FOLD={ヂ:'ジ',ヅ:'ズ',ヲ:'オ',ヴ:'ブ',ヰ:'イ',ヱ:'エ',ヮ:'ワ',ァ:'ア',ィ:'イ',ゥ:'ウ',ェ:'エ',ォ:'オ'};
 const PRI=['生物','植物','水','空','山','火','物質','道具','食','体','人','場所','行為','言葉','性質','心','時','社会'];
 const REP={オ:'雨'};let byC;const cands=c=>{if(!byC){byC={};for(const w in W){const a=PRI.indexOf(attr(w));if(a<0)continue;(byC[W[w].c]=byC[W[w].c]||[]).push([a,W[w].b,w])}for(const k in byC)byC[k].sort((x,y)=>(y[2]===REP[D.C[k][0]])-(x[2]===REP[D.C[k][0]])||x[0]-y[0]||x[1]-y[1])}return(byC[c]||[]).map(x=>x[2])};
+const READ=D.C.map(c=>c[3]);                    // 文字の読み（1〜2音節）
+// パ行の特性は、ふだんはハ行で読み、名前の中では「ヘイ→ペイ」のように半濁音でも読める
+const PF=READ.flatMap((r,i)=>/^[パピプペポ]/.test(D.C[i][0])&&r[0].codePointAt(0)+2===D.C[i][0].codePointAt(0)?[[D.C[i][0][0]+r.slice(1),i]]:[]);
+const FULL=[...READ.map((r,i)=>[r,i]),...PF].filter(x=>x[0].length>1&&!(x[0].length===2&&/[ャュョ]/.test(x[0][1]))).sort((a,b)=>b[0].length-a[0].length);
+const same=(r,s)=>s.length>=r.length&&[...r].every((c,i)=>s[i]===c||s[i]==='ー'&&i>0&&(c==='ウ'||c==='イ'));   // 「モー」は「モウ」とみなす
+// ハ行の拗音と「ファ」の仲間は、ハヒフヘホに合流する
+const MERGE={ヒャ:'ハ',ヒュ:'フ',ヒョ:'ホ',ファ:'ハ',フィ:'ヒ',フゥ:'フ',フェ:'ヘ',フォ:'ホ',フャ:'ハ',フュ:'フ',フョ:'ホ'};
 function ateji(str){
-  let s=k2k(h2k(str).replace(/[^ぁ-ゖー]/g,'')).replace(/[ッー]/g,'').replace(/./g,c=>FOLD[c]||c);
-  const full=D.C.map((c,i)=>[c[1].replace(/ー/g,'').replace(/ッ$/,''),i]).filter(x=>x[0].length>1&&x[0]!==D.C[x[1]][0]).sort((a,b)=>b[0].length-a[0].length);const o=[];
-  while(s){let h=full.find(f=>s.startsWith(f[0])),c,l;if(h){c=h[1];l=h[0].length}else if(Cidx[s.slice(0,2)]!==undefined&&s.length>1&&/[ャュョ]/.test(s[1])){c=Cidx[s.slice(0,2)];l=2}else{const m=s[0].replace(/[ャュョ]/,x=>({ャ:'ヤ',ュ:'ユ',ョ:'ヨ'})[x]);c=Cidx[m];l=1}
-    if(c!==undefined)o.push({k:'w',w:cands(c)[0],at:c,r:s.slice(0,l)});s=s.slice(l)}
+  let s=k2k(h2k(str).replace(/[^ぁ-ゖー]/g,'')).replace(/ッ/g,'').replace(/ヒ[ャュョ]|フ[ァィゥェォャュョ]/g,m=>MERGE[m]).replace(/./g,c=>FOLD[c]||c);const o=[];
+  while(s){if(s[0]==='ー'){s=s.slice(1);continue}
+    let h=FULL.find(f=>same(f[0],s)),c,l;if(h){c=h[1];l=h[0].length}
+    else{l=s.length>1&&/[ャュョ]/.test(s[1])&&Cidx[s.slice(0,2)]!==undefined?2:1;const m=l===2?s.slice(0,2):s[0].replace(/[ャュョ]/,x=>({ャ:'ヤ',ュ:'ユ',ョ:'ヨ'})[x]);const e=READ.indexOf(m);c=e>=0?e:Cidx[m]}
+    if(c!==undefined)o.push({k:'w',w:(cands(c)[0]||cands(Cidx[s.slice(0,l)])[0]),at:c,r:s.slice(0,l)});s=s.slice(l)}
   return o}
+// 同じ音で使える字：読みが同じ字と、読みの始まりが同じ字
+const alts=x=>{const r=x.r.replace(/ー/g,'ウ'),L=[...cands(x.at)];D.C.forEach((c,i)=>{if(i!==x.at&&(c[3]===r||c[0]===r))L.push(...cands(i))});if(!L.includes(x.w))L.unshift(x.w);return L};
+const yomi=x=>x.k==='w'?(x.r||(W[x.w]?READ[W[x.w].c]:'')):x.k==='c'?READ[x.c]:x.k==='n'?x.n:x.k==='p'?x.s:x.s||'';
 const w=(x,g)=>({k:'w',w:x,g});
 const word=(ws)=>ws.flatMap(x=>x[0]==='「'?name(x.slice(1,-1)):[w(x)]);
 function name(s){const parts=s.split(/[・\s　]+/).filter(Boolean),o=[{k:'p',s:'「'}];parts.forEach((p,i)=>{if(i)o.push({k:'p',s:' '});const a=ateji(p);if(a.length)o.push(...a);else o.push({k:'u',s:p})});o.push({k:'p',s:'」'});return o}
@@ -358,5 +369,5 @@ function numText(n){let[a,b='']=String(n).split('.');a=a.replace(/^0+(?=\d)/,'')
 function glyph(x){if(x.k==='w'){const e=W[x.w];return e?cp(e.b,e.c):''}if(x.k==='n')return numText(x.n)??x.n;if(x.k==='p')return x.s;if(x.k==='br')return'\n';if(x.k==='c')return cp(x.b,x.c);return x.s||''}
 const setUser=u=>{user.forEach(x=>{if(x.old===undefined)delete W[x.w]});user=u.filter(x=>!D.W.some(w=>w[0]===x.w)).map(x=>({...x}));byC=null;user.forEach(x=>W[x.w]={b:x.b,c:x.c,y:x.y||''});build()};
 build();
-return{D,A,W,translate,ateji,name,cands,glyph,cp,numText,attr,kind,setUser,toks:s=>toks(s),Bidx,Cidx,h2k,k2k}}
+return{D,A,W,translate,ateji,name,cands,alts,yomi,glyph,cp,numText,attr,kind,setUser,toks:s=>toks(s),Bidx,Cidx,h2k,k2k}}
 if(typeof module!=='undefined')module.exports=KA;

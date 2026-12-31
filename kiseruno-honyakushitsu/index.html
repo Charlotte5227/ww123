@@ -63,7 +63,7 @@ input[type=color]{width:52px;height:44px;padding:3px;border:1px solid var(--line
 <textarea id="text" aria-label="翻訳する日本語の文" spellcheck="false" placeholder="ここに日本語を入力"></textarea>
 <div class="row" id="ex" style="margin-top:8px;flex-wrap:nowrap;overflow-x:auto;padding:3px 3px 8px;margin-inline:-3px"></div>
 <h2>書体</h2><div class="row" id="face"><button data-v="k">楷書体</button><button data-v="s">草書体</button></div>
-<h2>できた文</h2><div id="seq"></div><p class="note" id="seqn">字を押すと、並べ替え・差し替え・削除ができます。</p>
+<h2>できた文</h2><div id="seq"></div><p id="yline" style="margin:10px 0 0;font-size:17px;font-weight:500"></p><p class="note" id="seqn">字を押すと、並べ替え・差し替え・削除ができます。</p>
 <div id="tool" hidden></div>
 <div class="row" style="margin-top:12px"><button id="redo" hidden>文から作り直す</button><button id="addw">字を足す</button><button id="copy">文字をコピー</button></div>
 <p class="note" id="copyn">コピーした文字は、配布フォントを入れたアプリに貼り付けると表示されます。</p>
@@ -79,7 +79,7 @@ dialog{border:0;border-radius:10px;padding:20px;max-width:min(92vw,820px);backgr
 @media(max-width:900px){html,body{height:auto}main{display:block}#stage{position:sticky;top:0;z-index:3;height:42vh;height:42dvh;min-height:250px;padding-block:10px;gap:6px}#panel{overflow:visible;padding-inline:16px}#panel section{max-width:640px;margin-inline:auto}#tabs{position:static}h1{font-size:21px}#stage button{padding-inline:12px}#msg{font-size:13px}}</style>
 <section id="p-sty" hidden><h2>おまかせ</h2><div class="row" id="pre"></div><h2>紙</h2><div id="bgs"></div><label class="f">古び具合<input type="range" id="age" min="0" max="100"><output></output></label><div class="row"><button id="seed">別の模様にする</button><label class="ck"><input type="checkbox" id="torn">端をちぎる</label></div>
 <h2>墨</h2><div class="row" id="inks"></div><div class="row" id="fx"></div>
-<h2>組み方</h2><label class="ck"><input type="checkbox" id="gloss">意味を小さく添える</label><label class="ck"><input type="checkbox" id="fit">大きさを自動で合わせる</label><label class="f">大きさ<input type="range" id="size" min="30" max="700"><output></output></label><label class="f">行間<input type="range" id="lh" min="105" max="220"><output></output></label><label class="f">字間<input type="range" id="ls" min="-5" max="60"><output></output></label>
+<h2>組み方</h2><div class="row" id="gk"></div><label class="ck"><input type="checkbox" id="fit">大きさを自動で合わせる</label><label class="f">大きさ<input type="range" id="size" min="30" max="700"><output></output></label><label class="f">行間<input type="range" id="lh" min="105" max="220"><output></output></label><label class="f">字間<input type="range" id="ls" min="-5" max="60"><output></output></label>
 <h2>枠飾り</h2><div class="row" id="fr"></div><h2>画像の大きさ</h2><div class="row" id="sz"></div></section>
 </div></main>
 <dialog id="dlg"><p id="dmsg" style="margin:0"></p><img id="dimg" alt="保存する画像"><button id="dclose">閉じる</button></dialog>
@@ -87,7 +87,7 @@ dialog{border:0;border-radius:10px;padding:20px;max-width:min(92vw,820px);backgr
 <script>
 {
 const $=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
-const DEF={text:'牛が草を食べる。',face:'k',vert:false,bg:'parch',age:50,seed:7,torn:true,ink:'#2b160c',fx:'ink',gloss:true,fit:true,size:300,lh:130,ls:4,fr:'corner',w:1600,h:1200,seq:null};
+const DEF={text:'牛が草を食べる。',face:'k',vert:false,bg:'parch',age:50,seed:7,torn:true,ink:'#2b160c',fx:'ink',gloss:true,gk:'m',fit:true,size:300,lh:130,ls:4,fr:'corner',w:1600,h:1200,seq:null};
 const EX=['私は昨日、学校へ行った。','竜は森の奥に住んでいる。','雨が降ったら、家で本を読もう。','「モウ ワンオ」は犬です。','あなたは水を飲みたいですか？'];
 const BG=[['parch','羊皮紙'],['old','古文書'],['burnt','焼けた紙'],['vellum','上質紙'],['stone','石板'],['leather','革'],['wood','木の板'],['night','星空'],['clear','透明']];
 const INK=[['#2b160c','黒褐色'],['#8d1414','深紅'],['#1b2f7a','藍'],['#1e5a4c','緑青'],['#54246e','紫'],['#c8962e','金'],['#c9ced6','銀'],['#ffffff','白']],FX=[['flat','そのまま'],['ink','かすれた墨'],['metal','箔押し'],['carve','彫り込み'],['glow','光る文字']],FR=[['none','なし'],['line','二重線'],['corner','角飾り'],['full','二重線と角飾り']],SZ=[['横長',1600,1200],['正方形',1500,1500],['ワイド',1920,1080],['縦長',1240,1754],['スマホ壁紙',1080,1920],['帯',1500,500]];
@@ -109,9 +109,9 @@ const edited=()=>{S.seq=seq;show();draw()};
 const chip=(x,cls='')=>{const b=el('button',{className:'chip '+cls});b.append(el('span',{className:'k',textContent:K.glyph(x)||'？'}),el('small',{textContent:lab(x)}));return b};
 function show(){const box=$('seq');box.replaceChildren(...seq.map((x,i)=>{if(x.k==='br')return el('span',{className:'brk'});if(x.k==='p'&&x.s===' ')return el('span',{textContent:' ',style:'width:14px'});
 const b=chip(x,(x.k==='p'?'pn ':x.k==='n'?'nu ':'')+(isF(x)?'f ':'')+(x.k==='u'?'un':''));if(x.k==='u'){b.firstChild.className='';b.firstChild.style.cssText='font-size:26px;line-height:52px';b.firstChild.textContent=x.s;b.lastChild.textContent='辞書にない'}if(x.k==='p')b.lastChild.textContent='';b.setAttribute('aria-pressed',i===sel);b.onclick=()=>{sel=sel===i?-1:i;show()};return b}));
-$('redo').hidden=!S.seq;const un=seq.filter(x=>x.k==='u');$('seqn').textContent=un.length?`点線の字は辞書にありません（${un.map(x=>x.s).join('、')}）。押して、読みを入れるか別の字に替えてください。`:'字を押すと、並べ替え・差し替え・削除ができます。';$('seqn').classList.toggle('warn',!!un.length);tool()}
+$('yline').textContent=seq.length?'読み：'+seq.map(x=>x.k==='br'?'／':x.k==='p'&&x.s===' '?'・':K.yomi(x)).join(' ').replace(/ ([、。！？」・])/g,'$1').replace(/([「・]) /g,'$1'):'';$('redo').hidden=!S.seq;const un=seq.filter(x=>x.k==='u');$('seqn').textContent=un.length?`点線の字は辞書にありません（${un.map(x=>x.s).join('、')}）。押して、読みを入れるか別の字に替えてください。`:'字を押すと、並べ替え・差し替え・削除ができます。';$('seqn').classList.toggle('warn',!!un.length);tool()}
 function info(x){const d=el('dl',{className:'abc'});const e=x.k==='w'?K.W[x.w]:x.k==='c'?x:null;if(!e)return d;const b=B[e.b],c=C[e.c],a=A[b[0]];
-for(const[k,v]of[['A 属性',a[0]+'（'+a[2]+'）'],['B 種別',b[1]],['C 特性',c[1]+'：'+c[2]],['読み',c[1]]])d.append(el('dt',{textContent:k}),el('dd',{textContent:v}));return d}
+for(const[k,v]of[['A 属性',a[0]+'（'+a[2]+'）'],['B 種別',b[1]],['C 特性',c[1]+'：'+c[2]],['読み',c[3]]])d.append(el('dt',{textContent:k}),el('dd',{textContent:v}));return d}
 let picking=null;
 function tool(){const t=$('tool'),x=seq[sel];if(!x&&picking===null){t.hidden=true;return}t.hidden=false;t.replaceChildren();
 if(x&&picking===null){const g=el('div',{className:'big'});if(x.k!=='u')g.append(el('span',{className:'k',textContent:[...K.glyph(x)][0]||''}));const r=el('div');r.append(el('b',{textContent:x.k==='w'?x.w:lab(x)}),info(x));g.append(r);t.append(g);
@@ -123,7 +123,7 @@ const put=y=>{if(picking==='swap')seq.splice(sel,1,y);else{const at=sel<0?seq.le
 const list=()=>{const q=i.value.trim(),r=[];if(/^[0-9.]+$/.test(q))r.push({k:'n',n:q});if(/^[、。！？「」・（）【】]$/.test(q))r.push({k:'p',s:q});find(q,'').slice(0,24).forEach(w=>r.push({k:'w',w}));g.replaceChildren(...r.map(y=>{const b=chip(y);b.onclick=()=>put(y);return b}))};i.oninput=list;x0.onclick=()=>{picking=null;show()};t.append(i,g,x0);list();i.focus({preventScroll:true})}}
 /* ---- 辞書 */
 const ALLW=()=>Object.keys(K.W);
-function find(q,a){q=q.trim();const h=K.h2k(q);let r=ALLW().filter(w=>!a||K.attr(w)===a);if(!q)return r;const sc=w=>{const e=K.W[w],y=e.y||'',c=C[e.c];return w===q?0:y===h||K.h2k(w)===h?1:w.startsWith(q)||y.startsWith(h)?2:w.includes(q)||(h.length>1&&y.includes(h))?3:K.kind(w).includes(q)?4:c[1].startsWith(K.k2k(h))||c[2].includes(q)?5:9};
+function find(q,a){q=q.trim();const h=K.h2k(q);let r=ALLW().filter(w=>!a||K.attr(w)===a);if(!q)return r;const sc=w=>{const e=K.W[w],y=e.y||'',c=C[e.c];return w===q?0:q===c[3]?.5:y===h||K.h2k(w)===h?1:w.startsWith(q)||y.startsWith(h)?2:w.includes(q)||(h.length>1&&y.includes(h))?3:K.kind(w).includes(q)?4:c[3]===K.k2k(h)||c[1].startsWith(K.k2k(h))||c[2].includes(q)?5:9};
 const t=K.toks(q).filter(x=>x.w).flatMap(x=>x.w);return r.map(w=>[t.includes(w)?Math.min(1,sc(w)):sc(w),w]).filter(x=>x[0]<9).sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
 let dmax=60;
 function dic(){const r=find($('dq').value,$('da').value);$('dn').textContent=r.length+'字';$('dg').replaceChildren(...r.slice(0,dmax).map(w=>{const b=chip({k:'w',w});b.onclick=()=>dshow(w);return b}));$('dmore').hidden=r.length<=dmax}
@@ -131,19 +131,19 @@ function dshow(w){const x={k:'w',w},t=el('div',{id:'tool2',style:'border:1px sol
 /* ---- 名前 */
 let nm=[];
 function nameUp(){const v=$('nq').value;nm=[];v.split(/[・\s　]+/).filter(Boolean).forEach((p,i)=>{if(i&&nm.length)nm.push({k:'p',s:' '});nm.push(...K.ateji(p))});nshow()}
-function nshow(){$('ng').replaceChildren(...nm.map((x,i)=>{if(x.k==='p')return el('span',{style:'width:18px'});const L=K.cands(x.at),b=chip(x);b.append(el('small',{textContent:`${x.w}　${L.indexOf(x.w)+1}/${L.length}`,style:'color:var(--sub)'}));b.onclick=()=>{nm[i]={...x,w:L[(L.indexOf(x.w)+1)%L.length]};nshow();$('ng').children[i].focus()};return b}));$('nadd').disabled=$('nkeep').disabled=!nm.length;
+function nshow(){$('ng').replaceChildren(...nm.map((x,i)=>{if(x.k==='p')return el('span',{style:'width:18px'});const L=K.alts(x),b=chip(x);b.append(el('small',{textContent:`${x.w}　${L.indexOf(x.w)+1}/${L.length}`,style:'color:var(--sub)'}));b.onclick=()=>{nm[i]={...x,w:L[(L.indexOf(x.w)+1)%L.length]};nshow();$('ng').children[i].focus()};return b}));$('nadd').disabled=$('nkeep').disabled=!nm.length;
 $('nlist').replaceChildren(...(Object.keys(names).length?[el('h2',{textContent:'覚えた名前'})]:[]),...Object.keys(names).map(n=>{const d=el('div',{className:'row',style:'margin-top:6px'}),x=el('button',{textContent:'消す'});x.setAttribute('aria-label',n+'を消す');x.onclick=()=>{delete names[n];store.set('names',names);nshow()};d.append(el('b',{textContent:n}),el('span',{className:'k',style:'font-size:34px;line-height:40px',textContent:names[n].map(K.glyph).join('')}),x);return d}))}
 /* ---- 字を作る */
 const opt=(s,L)=>s.replaceChildren(...L.map(([v,n])=>el('option',{value:v,textContent:n})));
 function mkB(){opt($('mb'),B.map((b,i)=>[i,b[1]+'：'+b[2],b[0]]).filter(x=>x[2]==$('ma').value))}
 function mkShow(){const b=+$('mb').value,c=+$('mc').value,w=$('mw').value.trim();$('mg').textContent=K.cp(b,c);$('md').replaceChildren(...info({k:'c',b,c}).childNodes);const same=ALLW().find(x=>K.W[x].b===b&&K.W[x].c===c);let m='';if(same&&same!==w)m=`この組み合わせは「${same}」で使っています。B か C を変えてください。`;else if(w&&KISE_DATA.W.some(x=>x[0]===w))m=`「${w}」はもう辞書にあります。`;else if(w&&A[B[b][0]][0]==='行為'&&!/[うくぐすつぬぶむる]$/.test(w))m='行為の言葉は「跳ねる」のように、言い切りの形で入れてください。';$('mn').textContent=m;$('mn').classList.add('warn');$('msave').disabled=!w||!!m}
-function ulist(){$('ulist').replaceChildren(...(user.length?user.map((u,i)=>{const d=el('div',{className:'row',style:'margin-top:6px'}),x=el('button',{textContent:'消す'});x.setAttribute('aria-label',u.w+'を消す');x.onclick=()=>{user.splice(i,1);saveUser()};d.append(el('span',{className:'k',style:'font-size:40px;line-height:46px',textContent:K.cp(u.b,u.c)}),el('b',{textContent:u.w}),el('span',{className:'note',style:'margin:0;flex:1',textContent:A[B[u.b][0]][0]+'・'+B[u.b][1]+'・'+C[u.c][1]}),x);return d}):[el('p',{className:'note',textContent:'まだありません。'})]));$('uout').disabled=!user.length}
+function ulist(){$('ulist').replaceChildren(...(user.length?user.map((u,i)=>{const d=el('div',{className:'row',style:'margin-top:6px'}),x=el('button',{textContent:'消す'});x.setAttribute('aria-label',u.w+'を消す');x.onclick=()=>{user.splice(i,1);saveUser()};d.append(el('span',{className:'k',style:'font-size:40px;line-height:46px',textContent:K.cp(u.b,u.c)}),el('b',{textContent:u.w}),el('span',{className:'note',style:'margin:0;flex:1',textContent:A[B[u.b][0]][0]+'・'+B[u.b][1]+'・'+C[u.c][1]+'（読み '+C[u.c][3]+'）'}),x);return d}):[el('p',{className:'note',textContent:'まだありません。'})]));$('uout').disabled=!user.length}
 function saveUser(){store.set('user',user);K.setUser(user);ulist();mkShow();dic();if(!S.seq)make()}
 
 /* ---- 描画 */
 const HALF=new Set([]),ROT=new Set([...'「」【】（）〜－＝：；']),NOHEAD=new Set([...'、。！？」】）・：；']);
 let bk='',bc=null;const back=()=>{const k=[S.bg,S.w,S.h,S.age,S.seed,S.torn].join();if(k!==bk){bk=k;bc=paint(S.bg,S.w,S.h,S)}return bc};
-function cells(){const L=[[]];for(const x of seq){if(x.k==='br'){L.push([]);continue}const g=K.glyph(x);const cs=[...(x.k==='u'?x.s:g)].map(ch=>({ch,l:'',u:x.k==='u',w:x.k==='p'?(ch===' '?.45:/[、。・]/.test(ch)?.55:/[「（【」）】]/.test(ch)?.62:.8):1,p:x.k==='p'}));if(x.k!=='p'&&cs.length){cs[0].l=lab(x).replace('・彼女','').replace(/\(.*\)$/,'');cs[0].n=cs.length}L[L.length-1].push(...cs)}return L}
+function cells(){const L=[[]];for(const x of seq){if(x.k==='br'){L.push([]);continue}const g=K.glyph(x);const cs=[...(x.k==='u'?x.s:g)].map(ch=>({ch,l:'',u:x.k==='u',w:x.k==='p'?(ch===' '?.45:/[、。・]/.test(ch)?.55:/[「（【」）】]/.test(ch)?.62:.8):1,p:x.k==='p'}));if(x.k!=='p'&&cs.length){cs[0].l=(S.gk==='y'?K.yomi(x):lab(x)).replace('・彼女','').replace(/\(.*\)$/,'');cs[0].n=cs.length}L[L.length-1].push(...cs)}return L}
 function wrap(L,max,ls){const o=[];for(const l of L){let cur=[],w=0;for(const c of l){const a=c.w+ls;const need=c.n>1?c.n*(1+ls)-ls:c.w;if(w+(need<=max?need:c.w)>max&&cur.length&&!NOHEAD.has(c.ch)){o.push(cur);cur=[];w=0}if(!cur.length&&c.ch===' ')continue;cur.push(c);w+=a}o.push(cur)}return o}
 function layout(){const pad=S.fr==='none'?.86:.76,mw=S.w*pad,mh=S.h*pad,L=cells(),ls=S.ls/100,g=S.gloss?.26:0,lh=S.lh/100+g*(S.vert?1.4:.9);const main=S.vert?mh:mw,cross=S.vert?mw:mh;
 const tryS=s=>{const W=wrap(L,main/s,ls),len=Math.max(...W.map(l=>l.reduce((a,c)=>a+c.w+ls,-ls)),0)*s,H=((W.length-1)*lh+1+g)*s;return{s,W,ok:H<=cross&&len<=main+s*.7,len,H}};
@@ -162,7 +162,7 @@ let rq=0,ready=false;const draw=()=>{store.set('s',S);if(ready&&!rq)rq=requestAn
 /* ---- 操作 */
 const press=(id,v)=>{for(const b of $(id).querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v===String(v))};
 const group=(id,arr,key)=>$(id).replaceChildren(...arr.map(([v,n])=>{const b=el('button',{textContent:n});b.dataset.v=v;b.onclick=()=>{S[key]=v;sync()};return b}));
-group('fx',FX,'fx');group('fr',FR,'fr');
+group('fx',FX,'fx');$('gk').replaceChildren(...[['m','意味を添える'],['y','読みを添える'],['n','添えない']].map(([v,n])=>{const b=el('button',{textContent:n});b.dataset.v=v;b.onclick=()=>{S.gloss=v!=='n';if(S.gloss)S.gk=v;sync()};return b}));group('fr',FR,'fr');
 $('sz').replaceChildren(...SZ.map(([n,w,h])=>{const b=el('button',{textContent:n});b.dataset.v=w+'x'+h;b.onclick=()=>{S.w=w;S.h=h;S.fit=true;sync()};return b}));
 $('pre').replaceChildren(...PRE.map(([n,o])=>{const b=el('button',{textContent:n});b.onclick=()=>{Object.assign(S,o);sync()};return b}));
 $('bgs').replaceChildren(...BG.map(([v,n])=>{const b=el('button'),c=mk(160,120);b.dataset.v=v;b.append(c,n);b.onclick=()=>{S.bg=v;sync()};return b}));
@@ -171,16 +171,16 @@ const ic=el('input',{type:'color',id:'inkc'});ic.setAttribute('aria-label','墨�
 $('ex').replaceChildren(...EX.map(t=>{const b=el('button',{textContent:t.length>13?t.slice(0,12)+'…':t,title:t,style:'font-size:14px;flex:none'});b.onclick=()=>{S.text=$('text').value=t;make()};return b}));
 for(const b of $('face').children)b.onclick=()=>{S.face=b.dataset.v;sync()};
 const UN={age:'%',size:'px',lh:'%',ls:'%'};
-function sync(){document.body.classList.toggle('sosho',S.face==='s');press('face',S.face);press('bgs',S.bg);press('inks',S.ink);press('fx',S.fx);press('fr',S.fr);press('sz',S.w+'x'+S.h);ic.value=S.ink;$('vert').setAttribute('aria-pressed',S.vert);for(const k in UN){$(k).value=S[k];$(k).nextElementSibling.textContent=Math.round(S[k])+UN[k]}for(const k of['torn','fit','gloss'])$(k).checked=S[k];draw()}
+function sync(){document.body.classList.toggle('sosho',S.face==='s');press('face',S.face);press('bgs',S.bg);press('inks',S.ink);press('fx',S.fx);press('gk',S.gloss?S.gk:'n');press('fr',S.fr);press('sz',S.w+'x'+S.h);ic.value=S.ink;$('vert').setAttribute('aria-pressed',S.vert);for(const k in UN){$(k).value=S[k];$(k).nextElementSibling.textContent=Math.round(S[k])+UN[k]}for(const k of['torn','fit'])$(k).checked=S[k];draw()}
 for(const k in UN)$(k).oninput=e=>{S[k]=+e.target.value;if(k==='size'){S.fit=false;$('fit').checked=false}e.target.nextElementSibling.textContent=S[k]+UN[k];draw()};
-for(const k of['torn','fit','gloss'])$(k).onchange=e=>{S[k]=e.target.checked;draw()};
+for(const k of['torn','fit'])$(k).onchange=e=>{S[k]=e.target.checked;draw()};
 $('seed').onclick=()=>{S.seed=1+Math.random()*9999|0;draw()};$('vert').onclick=()=>{S.vert=!S.vert;sync()};
 $('text').oninput=e=>{S.text=e.target.value;make()};$('redo').onclick=make;$('addw').onclick=()=>{picking='add';sel=-1;show();$('tool').scrollIntoView({block:'nearest'})};
 $('copy').onclick=async()=>{const t=seq.map(K.glyph).join('');try{await navigator.clipboard.writeText(t);say('文字をコピーしました')}catch{say('このブラウザではコピーできませんでした')}};
 for(const b of $('tabs').children)b.onclick=()=>{for(const q of $('tabs').children){q.setAttribute('aria-selected',q===b);$('p-'+q.dataset.t).hidden=q!==b}if(b.dataset.t==='sty'&&!$('bgs').dataset.ok){$('bgs').dataset.ok=1;BG.forEach(([k],i)=>setTimeout(()=>{const p=paint(k,240,180,{age:50,seed:7,torn:k==='burnt'}),c=$('bgs').querySelector(`[data-v=${k}] canvas`);if(k==='clear')c.style.background='repeating-conic-gradient(#fff 0 25%,#ccc 0 50%) 0/16px 16px';else c.getContext('2d').drawImage(p,0,0,160,120)},i*20))}};
 opt($('da'),[['','すべての属性'],...A.map(a=>[a[0],a[0]+'（'+a[1]+'）'])]);$('dq').oninput=$('da').onchange=()=>{dmax=60;dic()};$('dmore').onclick=()=>{dmax+=120;dic()};
 $('nq').oninput=nameUp;$('nadd').onclick=()=>{seq.push({k:'p',s:'「'},...nm.map(x=>({...x})),{k:'p',s:'」'});edited();say('名前を文の最後に足しました')};$('nkeep').onclick=()=>{names[$('nq').value.trim()]=nm.map(x=>({...x}));store.set('names',names);nshow();if(!S.seq)make();say('次の翻訳から、この書き方を使います')};
-opt($('ma'),A.map((a,i)=>[i,'A '+a[0]+'：'+a[1]]));opt($('mc'),C.map((c,i)=>[i,'C '+c[1]+'：'+c[2]]));$('ma').value=1;mkB();$('ma').onchange=()=>{mkB();mkShow()};$('mb').onchange=$('mc').onchange=$('mw').oninput=mkShow;
+opt($('ma'),A.map((a,i)=>[i,'A '+a[0]+'：'+a[1]]));opt($('mc'),C.map((c,i)=>[i,'C '+c[1]+'：'+c[2]+'（読み '+c[3]+'）']));$('ma').value=1;mkB();$('ma').onchange=()=>{mkB();mkShow()};$('mb').onchange=$('mc').onchange=$('mw').oninput=mkShow;
 $('msave').onclick=()=>{const w=$('mw').value.trim();user=user.filter(u=>u.w!==w);user.push({w,y:K.h2k($('my').value.trim()),b:+$('mb').value,c:+$('mc').value});$('mw').value=$('my').value='';saveUser();say('「'+w+'」を辞書に足しました')};
 /* ---- 保存 */
 let dl=null;window.claude?.use?.('downloads').then(d=>dl=d).catch(()=>{});let url='';
